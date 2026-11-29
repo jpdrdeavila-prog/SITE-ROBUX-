@@ -27,6 +27,17 @@ Regras que valem para todos:
 `;
 
 export const AGENTES = {
+  olheiro: {
+    nome: 'Olheiro', cor: '#7aa8ff', modelo: 'rapido', web: 6,
+    cache: () => [BASE, REF('formatos.md')],
+    sistema: `Você é o OLHEIRO. Estuda os perfis de referência (outros criadores do mesmo nicho) para descobrir o que está dando certo AGORA: quais temas, ganchos e formatos dos posts recentes têm mais curtidas e comentários. Use os dados recebidos e, se faltar, a busca na web. Nunca sugira copiar texto, marca ou vídeo de ninguém: só entender o padrão e o tema em alta.`,
+    schema: o({
+      temas_quentes: lista(o({ tema: s, perfil: s, sinal: s })),
+      padroes: lista(s),
+      ideias_para_hoje: lista(o({ tema: s, formato: s, gancho: s })),
+      recado_para_pesquisador: s,
+    }),
+  },
   pesquisador: {
     nome: 'Pesquisador', cor: '#4d7cff', modelo: 'principal', web: 10,
     cache: () => [BASE, REF('formatos.md')],

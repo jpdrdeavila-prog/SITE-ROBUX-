@@ -78,6 +78,7 @@ video{max-height:520px}
   <span class="pill" id="relogio"></span>
 </header>
 <main id="tela"></main>
+<script src="/escritorio.js"></script>
 <div class="drawer" id="drawer"></div>
 
 <script>
@@ -117,6 +118,7 @@ function telaFluxo() {
         <button class="btn" onclick="criar()">▶ Rodar fluxo</button>
       </div>
     </div>
+    <div class="caixa"><h2>O escritório</h2><div id="salaBox" style="overflow:hidden"><canvas id="sala" style="display:block;margin:0 auto;border-radius:10px;image-rendering:pixelated" aria-label="Escritório animado com os agentes trabalhando"></canvas></div></div>
     ${e ? `
     <div class="caixa"><h2>${esc(e.dados?.roteiro?.titulo || e.dados?.pauta?.tema || e.ideia || 'Vídeo do dia')}</h2>
       <div class="mini" style="margin-bottom:10px">Execução ${esc(e.id)} · estilo ${esc(e.estilo)} · ${esc(e.status)} · gasto ~US$ ${(e.custo || 0).toFixed(2)} · ${quando(e.criado)}
@@ -128,7 +130,29 @@ function telaFluxo() {
     ${blocoAcao(e)}
     <div class="caixa"><h2>Conversa dos agentes</h2><div class="chat" id="chat">${e.conversa.length ? e.conversa.map(msgHtml).join('') : '<div class="vazio">Os agentes ainda não falaram.</div>'}</div></div>
     ` : `<div class="caixa vazio">Nenhum vídeo ainda. Clique em <b>Rodar fluxo</b> ou ligue a agenda em Configurações.</div>`}`;
+  montarSala(e);
   if (e) { desenharCanvas(e); const c = $('#chat'); c.scrollTop = c.scrollHeight; }
+}
+// escritório animado: um bonequinho por mesa, status vindo das etapas
+const COR_MESA = { olheiro: '#7aa8ff', pesquisador: '#4d7cff', checador: '#ff5a5f', roteirista: '#ffd24a', diretor: '#ff8af0', redator: '#ff8a5a' };
+let sala = null;
+const FALA_ETAPA = { referencias: 'olhando outros perfis...', pauta: 'pesquisando na web...', checagem: 'conferindo os fatos...', roteiro: 'escrevendo o roteiro...', revisao: 'revisando o roteiro...', cenas: 'montando as cenas 3D...', voz: 'gravando a voz...', sync: 'sincronizando a voz...', render: 'renderizando o vídeo...', legenda: 'escrevendo a legenda...', aprovacao: 'conferindo tudo...', publicar: 'mandando no WhatsApp...' };
+function estadoSala(e) {
+  const out = {};
+  for (const m of S.mesas) {
+    const sts = m.etapas.map(id => e?.etapas?.[id] || { status: 'esperando', log: [] });
+    const iRod = sts.findIndex(x => x.status === 'rodando');
+    out[m.id] = iRod >= 0 ? { status: 'rodando', fala: FALA_ETAPA[m.etapas[iRod]] || 'trabalhando...' }
+      : sts.some(x => x.status === 'aguardando' || x.status === 'manual') ? { status: 'aguardando' }
+      : sts.every(x => x.status === 'ok') ? { status: 'ok' } : { status: 'esperando' };
+  }
+  return out;
+}
+function montarSala(e) {
+  const cv = document.getElementById('sala'); if (!cv) return;
+  if (sala) cancelAnimationFrame(sala.raf);
+  sala = new Escritorio(cv, S.mesas.map(m => ({ id: m.id, nome: m.nome, cor: COR_MESA[m.id] || '#aaa' })));
+  sala.estado(estadoSala(e));
 }
 function msgHtml(m) {
   return `<div class="msg" style="border-left-color:${m.cor}"><div class="q"><span class="dot" style="background:${m.cor}"></span><b>${esc(m.de ? m.de + ' → ' + m.nome : m.nome)}</b> ${quando(m.t)}</div><pre>${esc(m.texto)}</pre>
@@ -141,7 +165,7 @@ function desenharCanvas(e) {
   const larg = estreito ? cv.clientWidth : 30 + 4 * (W + GX), alt = Math.max(...pos.map(p => p.y)) + H + 30;
   let svg = `<svg width="${larg}" height="${alt}">`;
   for (let i = 0; i < pos.length - 1; i++) {
-    const a = pos[i], b = pos[i + 1], ok = e.etapas[S.etapas[i].id].status === 'ok';
+    const a = pos[i], b = pos[i + 1], ok = e.etapas[S.etapas[i].id]?.status === 'ok';
     let d;
     if (estreito || a.y !== b.y) { const x1 = a.x + W / 2, y1 = a.y + H, x2 = b.x + W / 2, y2 = b.y; d = `M${x1},${y1} C${x1},${y1 + 40} ${x2},${y2 - 40} ${x2},${y2}`; }
     else if (b.x > a.x) { const y = a.y + H / 2; d = `M${a.x + W},${y} C${a.x + W + 30},${y} ${b.x - 30},${y} ${b.x},${y}`; }
@@ -151,14 +175,14 @@ function desenharCanvas(e) {
   svg += '</svg>';
   cv.style.height = alt + 'px';
   cv.innerHTML = svg + S.etapas.map((s, i) => {
-    const st = e.etapas[s.id].status, ag = s.agente ? S.agentes[s.agente] : null;
+    const st = (e.etapas[s.id] || { status: 'esperando' }).status, ag = s.agente ? S.agentes[s.agente] : null;
     return `<div class="no ${st} ${noSel === s.id ? 'sel' : ''}" style="left:${pos[i].x}px;top:${pos[i].y}px;width:${W}px" onclick="abrirNo('${s.id}')">
       <span class="s">${ST[st] || st}</span><div class="t">${i + 1}. ${esc(s.nome)}</div>
       <div class="a">${ag ? `<span class="dot" style="background:${ag.cor}"></span>${esc(ag.nome)}${ag.web ? ' · 🌐' : ''}` : '<span class="dot"></span>automático'}</div></div>`;
   }).join('');
 }
 function abrirNo(id) {
-  noSel = id; const e = execAtual, st = e.etapas[id], s = S.etapas.find(x => x.id === id);
+  noSel = id; const e = execAtual, st = e.etapas[id] || { status: 'esperando', log: [] }, s = S.etapas.find(x => x.id === id);
   const d = $('#drawer'); d.classList.add('on');
   d.innerHTML = `<button class="x" onclick="fecharNo()">×</button><h3 style="margin-top:0">${esc(s.nome)}</h3>
     <div class="mini">Status: ${ST[st.status] || st.status}${st.inicio ? ' · início ' + quando(st.inicio) : ''}${st.fim ? ' · fim ' + quando(st.fim) : ''}</div>
@@ -194,7 +218,7 @@ function blocoAcao(e) {
     <label>Se reprovar, diga o motivo (opcional)</label><input id="motivo">
     <div class="linha" style="margin-top:10px"><button class="btn" onclick="aprovar(true)">✅ Aprovar e postar às ${esc(S.config.horarioPostagem)}</button><button class="btn verm" onclick="aprovar(false)">Reprovar</button></div></div></div></div>`;
   if (e.etapas.publicar.status === 'manual') return `<div class="caixa" style="border-color:var(--acc)"><h2>📲 Pronto para você postar</h2>
-    <p>Sem token do Instagram, a postagem é manual (e assim você escolhe a música no app, volume 8 a 15).</p>
+    <p>${D.entregue ? '✅ Já mandei o vídeo, a legenda e as fontes no seu WhatsApp.' : 'O WhatsApp ainda não está configurado: baixe aqui.'} Poste pelo app do Instagram (assim você escolhe a música, volume 8 a 15).</p>
     <div class="linha"><a class="btn" href="${arq('video.mp4')}" download>Baixar MP4</a><a class="btn sec" href="${arq('post.md')}" target="_blank">Legenda e fontes</a></div>
     <div class="linha" style="margin-top:10px"><input id="linkPost" placeholder="link do post (opcional)"><button class="btn sec" onclick="marcarPostado()">Marcar como postado</button></div></div>`;
   return '';
@@ -238,7 +262,9 @@ function telaConfig() {
   <div class="caixa"><h2>Agenda diária</h2>
     <label><input type="checkbox" id="c_ativo" style="width:auto" ${c.ativo ? 'checked' : ''}> Ligar o piloto automático (todo dia)</label>
     <div class="linha"><div><label>Começa a criar</label><input type="time" id="c_hc" value="${c.horarioCriacao}"></div><div><label>Posta às</label><input type="time" id="c_hp" value="${c.horarioPostagem}"></div><div><label>Relatório às</label><input type="time" id="c_hr" value="${c.horarioRelatorio}"></div></div>
-    <label><input type="checkbox" id="c_apr" style="width:auto" ${c.aprovacaoHumana ? 'checked' : ''}> Esperar minha aprovação antes de postar (recomendado)</label>
+    <label>Como o vídeo chega</label><select id="c_ent"><option value="whatsapp" ${c.entrega === 'whatsapp' ? 'selected' : ''}>Pronto no meu WhatsApp, com legenda (eu posto)</option><option value="instagram" ${c.entrega === 'instagram' ? 'selected' : ''}>Postar sozinho no Instagram</option></select>
+    <label><input type="checkbox" id="c_apr" style="width:auto" ${c.aprovacaoHumana ? 'checked' : ''}> (Postar sozinho) esperar minha aprovação antes de postar</label>
+    <label>Perfis que o Olheiro estuda (um por linha, sem @)</label><textarea id="c_perf">${esc((c.perfisReferencia || []).join('\n'))}</textarea>
     <label>Rodízio de estilos (ordem, separados por vírgula)</label><input id="c_est" value="${c.estilos.join(', ')}">
     <label>Duração alvo</label><input id="c_dur" value="${esc(c.duracaoAlvo)}">
     <label>Nicho / assunto do perfil</label><textarea id="c_nicho">${esc(c.nicho)}</textarea>
@@ -257,7 +283,7 @@ function telaConfig() {
 }
 async function salvarCfg() {
   const v = id => $('#' + id).value;
-  await post('/api/config', { ativo: $('#c_ativo').checked, aprovacaoHumana: $('#c_apr').checked, horarioCriacao: v('c_hc'), horarioPostagem: v('c_hp'), horarioRelatorio: v('c_hr'),
+  await post('/api/config', { entrega: v('c_ent'), perfisReferencia: v('c_perf').split('\n').map(x => x.trim().replace(/^@/, '')).filter(Boolean), ativo: $('#c_ativo').checked, aprovacaoHumana: $('#c_apr').checked, horarioCriacao: v('c_hc'), horarioPostagem: v('c_hp'), horarioRelatorio: v('c_hr'),
     estilos: v('c_est').split(',').map(x => x.trim().toUpperCase()).filter(x => ['A', 'B', 'C'].includes(x)), duracaoAlvo: v('c_dur'), nicho: v('c_nicho'), temasProibidos: v('c_proib'),
     ideiasNaFila: v('c_fila').split('\n').map(x => x.trim()).filter(Boolean), modelos: { principal: v('c_m1'), rapido: v('c_m2') }, esforco: v('c_esf'), jobsRender: +v('c_jobs') || 3 });
   await carregar(); alert('Salvo.');
@@ -269,7 +295,7 @@ async function testar() { const t = $('#teste'); t.style.display = 'block'; t.te
 const ev = new EventSource('/api/eventos');
 let pend = null;
 ev.onmessage = m => { const d = JSON.parse(m.data); if (!S) return; clearTimeout(pend); pend = setTimeout(async () => {
-  if (d.id === atual) { execAtual = await api('/api/execucoes/' + atual); }
+  if (d.id === atual) { execAtual = await api('/api/execucoes/' + atual); if (sala) sala.estado(estadoSala(execAtual)); }
   S = await api('/api/estado');
   const focado = document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
   if (tela === 'config' || focado) return;

@@ -78,10 +78,46 @@ export async function metricasRecentes(qtd = 12) {
 
 // ---------- Telegram (opcional) ----------
 export async function avisar(texto) {
+  // avisos vão para o WhatsApp se ele estiver configurado; senão, Telegram
+  if (process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_ID && process.env.WHATSAPP_PARA) {
+    try { await whatsappTexto(texto); return true; } catch {}
+  }
   const t = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
   if (!t || !chat) return false;
   try {
     await http(`https://api.telegram.org/bot${t}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: texto.slice(0, 4000), disable_web_page_preview: true }) });
     return true;
   } catch { return false; }
+}
+
+// ---------- Perfis de referência (Instagram Business Discovery: só contas profissionais públicas) ----------
+export async function postsDeOutroPerfil(usuario, qtd = 12) {
+  const { token, user } = ig();
+  const campos = `business_discovery.username(${usuario}){username,followers_count,media_count,media.limit(${qtd}){caption,like_count,comments_count,timestamp,media_product_type,permalink}}`;
+  const r = await http(`${GRAPH}/${user}?fields=${encodeURIComponent(campos)}&access_token=${encodeURIComponent(token)}`);
+  const b = r.business_discovery || {};
+  return {
+    perfil: '@' + (b.username || usuario), seguidores: b.followers_count,
+    posts: (b.media?.data || []).map(m => ({ data: m.timestamp, tipo: m.media_product_type, curtidas: m.like_count, comentarios: m.comments_count, legenda: (m.caption || '').slice(0, 220) })),
+  };
+}
+
+// ---------- WhatsApp (API oficial da Meta: WhatsApp Cloud API) ----------
+const wa = () => {
+  const token = process.env.WHATSAPP_TOKEN, fone = process.env.WHATSAPP_PHONE_ID, para = process.env.WHATSAPP_PARA;
+  if (!token || !fone || !para) throw new Error('Falta WHATSAPP_TOKEN, WHATSAPP_PHONE_ID ou WHATSAPP_PARA (Configurações).');
+  return { token, fone, para: para.replace(/\D/g, '') };
+};
+async function waEnviar(corpo) {
+  const { token, fone, para } = wa();
+  return http(`${GRAPH}/${fone}/messages`, {
+    method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ messaging_product: 'whatsapp', to: para, ...corpo }),
+  });
+}
+export async function whatsappTexto(texto) {
+  for (let i = 0; i < texto.length; i += 4000) await waEnviar({ type: 'text', text: { body: texto.slice(i, i + 4000), preview_url: true } });
+}
+export async function whatsappVideo(link, legenda) {
+  return waEnviar({ type: 'video', video: { link, caption: legenda.slice(0, 1000) } });
 }

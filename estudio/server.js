@@ -54,8 +54,8 @@ async function rota(req, res) {
   const p = url.pathname, M = req.method;
 
   // vídeo público para o Instagram baixar (protegido por chave aleatória)
-  let m = p.match(/^\/midia\/([\w-]+)\/([a-z0-9]+)\/video\.mp4$/);
-  if (m) { const e = lerExec(m[1]); if (!e || e.dados?.chaveMidia !== m[2]) { res.writeHead(404); return res.end(); } return enviarArquivo(req, res, path.join(pastaExec(m[1]), 'video.mp4')); }
+  let m = p.match(/^\/midia\/([\w-]+)\/([a-z0-9]+)\/(video|whatsapp)\.mp4$/);
+  if (m) { const e = lerExec(m[1]); if (!e || e.dados?.chaveMidia !== m[2]) { res.writeHead(404); return res.end(); } return enviarArquivo(req, res, path.join(pastaExec(m[1]), m[3] + '.mp4')); }
 
   if (!autorizado(req)) { res.writeHead(401, { 'www-authenticate': 'Basic realm="Estudio"' }); return res.end('Senha necessária'); }
 
@@ -69,7 +69,7 @@ async function rota(req, res) {
     res.write(': ok\n\n'); sse.add(res); req.on('close', () => sse.delete(res)); return;
   }
   if (p === '/api/estado' && M === 'GET') return json(res, {
-    config: lerConfig(), chaves: statusChaves(), etapas: P.ETAPAS,
+    config: lerConfig(), chaves: statusChaves(), etapas: P.ETAPAS, mesas: P.MESAS,
     agentes: Object.fromEntries(Object.entries(AGENTES).filter(([k]) => k !== 'extrator').map(([k, a]) => [k, { nome: a.nome, cor: a.cor, sistema: a.sistema, web: !!a.web, modelo: a.modelo }])),
     estilos: ['A', 'B', 'C'].map(k => ({ k, nome: nomeEstilo(k) })),
     execucoes: listarExecs().slice(0, 60).map(resumo), relatorios: listarRelatorios().slice(0, 30), agora: { dia: P.diaBR(), hora: P.horaBR() },

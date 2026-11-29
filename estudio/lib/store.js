@@ -17,7 +17,9 @@ export const CONFIG_PADRAO = {
   horarioRelatorio: '21:30',    // relatório diário
   estilos: ['A', 'B', 'C'],     // rodízio de estilos, um por dia
   duracaoAlvo: '60 a 75 segundos',
-  aprovacaoHumana: true,        // segura a postagem até você aprovar no painel
+  entrega: 'whatsapp',          // 'whatsapp' = manda o vídeo pronto pra você postar; 'instagram' = posta sozinho
+  aprovacaoHumana: true,        // (modo instagram) segura a postagem até você aprovar no painel
+  perfisReferencia: ['ludificando.br', 'explicando.br'], // perfis que o Olheiro estuda (sem @)
   ideiasNaFila: [],             // ideias suas que passam na frente da pesquisa
   temasProibidos: 'conteúdo partidário de ataque, saúde com promessa de cura, apostas incentivadas',
   jobsRender: 3,

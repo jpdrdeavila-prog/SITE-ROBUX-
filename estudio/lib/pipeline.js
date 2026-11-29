@@ -6,24 +6,35 @@ import { spawn } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import { AGENTES, SKILL, nomeEstilo } from './agentes.js';
 import { perguntar } from './claude.js';
-import { gerarVoz, postarReels, comentar, avisar } from './servicos.js';
+import { gerarVoz, postarReels, comentar, avisar, postsDeOutroPerfil, whatsappVideo, whatsappTexto } from './servicos.js';
 import { RAIZ } from './env.js';
 import { lerConfig, salvarExec, lerExec, pastaExec, listarExecs, listarRelatorios } from './store.js';
 
 export const eventos = new EventEmitter(); // o painel escuta (tempo real)
 
 export const ETAPAS = [
-  { id: 'pauta', nome: 'Pesquisa de pauta', agente: 'pesquisador', x: 0, y: 0 },
-  { id: 'checagem', nome: 'Checagem de fatos', agente: 'checador', x: 1, y: 0 },
-  { id: 'roteiro', nome: 'Roteiro', agente: 'roteirista', x: 2, y: 0 },
-  { id: 'revisao', nome: 'Revisão', agente: 'revisor', x: 3, y: 0 },
-  { id: 'cenas', nome: 'Cenas 3D', agente: 'diretor', x: 3, y: 1 },
-  { id: 'voz', nome: 'Voz (ElevenLabs)', agente: null, x: 2, y: 1 },
-  { id: 'sync', nome: 'Sincronizar', agente: null, x: 1, y: 1 },
-  { id: 'render', nome: 'Render MP4', agente: null, x: 0, y: 1 },
-  { id: 'legenda', nome: 'Legenda e fontes', agente: 'redator', x: 0, y: 2 },
-  { id: 'aprovacao', nome: 'Sua aprovação', agente: null, x: 1, y: 2 },
-  { id: 'publicar', nome: 'Postar no Instagram', agente: null, x: 2, y: 2 },
+  { id: 'referencias', nome: 'Olhar outros perfis', agente: 'olheiro', x: 0, y: 0 },
+  { id: 'pauta', nome: 'Pesquisa de pauta', agente: 'pesquisador', x: 1, y: 0 },
+  { id: 'checagem', nome: 'Checagem de fatos', agente: 'checador', x: 2, y: 0 },
+  { id: 'roteiro', nome: 'Roteiro', agente: 'roteirista', x: 3, y: 0 },
+  { id: 'revisao', nome: 'Revisão', agente: 'revisor', x: 3, y: 1 },
+  { id: 'cenas', nome: 'Cenas 3D', agente: 'diretor', x: 2, y: 1 },
+  { id: 'voz', nome: 'Voz (ElevenLabs)', agente: null, x: 1, y: 1 },
+  { id: 'sync', nome: 'Sincronizar', agente: null, x: 0, y: 1 },
+  { id: 'render', nome: 'Render MP4', agente: null, x: 0, y: 2 },
+  { id: 'legenda', nome: 'Legenda e fontes', agente: 'redator', x: 1, y: 2 },
+  { id: 'aprovacao', nome: 'Sua aprovação', agente: null, x: 2, y: 2 },
+  { id: 'publicar', nome: 'Entregar (WhatsApp)', agente: null, x: 3, y: 2 },
+];
+
+// mesas do escritório animado: cada bonequinho cuida destas etapas
+export const MESAS = [
+  { id: 'olheiro', nome: 'Olheiro', etapas: ['referencias'] },
+  { id: 'pesquisador', nome: 'Pesquisador', etapas: ['pauta'] },
+  { id: 'checador', nome: 'Checador', etapas: ['checagem'] },
+  { id: 'roteirista', nome: 'Roteirista', etapas: ['roteiro', 'revisao'] },
+  { id: 'diretor', nome: 'Diretor 3D', etapas: ['cenas', 'voz', 'sync', 'render'] },
+  { id: 'redator', nome: 'Redator', etapas: ['legenda', 'aprovacao', 'publicar'] },
 ];
 
 const hojeBR = () => new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'full', timeStyle: 'short' });
@@ -112,6 +123,24 @@ async function executar(id) {
   };
 
   const etapas = {
+    // 0. OLHEIRO estuda os perfis de referência (Instagram Business Discovery ou busca na web)
+    referencias: async () => {
+      const perfis = (cfg.perfisReferencia || []).map(p => p.replace(/^@/, '').trim()).filter(Boolean);
+      if (!perfis.length) { log('referencias', 'Nenhum perfil de referência configurado: pulando.'); return; }
+      const dados = [];
+      if (process.env.INSTAGRAM_TOKEN) {
+        for (const p of perfis) {
+          try { const d = await postsDeOutroPerfil(p); dados.push(d); log('referencias', `${d.perfil}: ${d.posts.length} posts lidos.`); }
+          catch (err) { log('referencias', `@${p}: não deu para ler pela API (${err.message.slice(0, 120)}). O Olheiro vai pesquisar na web.`); }
+        }
+      }
+      const pedido = `Perfis de referência: ${perfis.map(p => '@' + p).join(', ')}.\n` + (dados.length ? `Posts recentes (curtidas e comentários):\n${JSON.stringify(dados, null, 1)}` : 'Não há dados da API: pesquise na web o que esses perfis postaram nos últimos dias e o que está em alta no nicho.');
+      fala('olheiro', `Estudando ${perfis.map(p => '@' + p).join(' e ')}...`, { de: 'Estúdio' });
+      const r = await agente('olheiro', 'referencias', [{ role: 'user', content: pedido }]);
+      e.dados.referencias = r.json;
+      fala('olheiro', 'Em alta agora:\n' + r.json.temas_quentes.map(t => `• ${t.tema} (${t.perfil}: ${t.sinal})`).join('\n') + '\n\nPadrões: ' + r.json.padroes.join('; ') + '\n\nRecado pro Pesquisador: ' + r.json.recado_para_pesquisador, { fontes: r.fontes.slice(0, 10) });
+    },
+
     // 1. PESQUISADOR escolhe e pesquisa a pauta
     pauta: async () => {
       const fila = cfg.ideiasNaFila || [];
@@ -120,8 +149,9 @@ async function executar(id) {
       const ultimos = listarExecs().filter(x => x.id !== id && x.dados?.pauta?.tema).slice(0, 10).map(x => '- ' + x.dados.pauta.tema).join('\n') || '(nenhum)';
       const rel = listarRelatorios()[0];
       const recado = rel?.analise?.recado_para_pesquisador ? `\nRecado do Analista (métricas de ontem): ${rel.analise.recado_para_pesquisador}\nIdeias sugeridas: ${(rel.analise.proximas_ideias || []).map(i => i.tema).join('; ')}` : '';
+      const ref = e.dados.referencias ? `\nO Olheiro estudou os perfis de referência:\nEm alta: ${e.dados.referencias.temas_quentes.map(t => t.tema).join('; ')}\nIdeias dele: ${e.dados.referencias.ideias_para_hoje.map(i => i.tema + ' (' + i.formato + ')').join('; ')}\nRecado: ${e.dados.referencias.recado_para_pesquisador}` : '';
       const pedido = (ideia ? `O João pediu este tema: "${ideia}". Pesquise a fundo os fatos atuais sobre ele.` : 'Escolha o melhor tema de hoje e pesquise a fundo.')
-        + `\nNão repita estes temas recentes:\n${ultimos}${recado}\nEntregue: tema, pergunta-gancho, por que agora, formato da biblioteca, ângulo "no seu bolso", e uma lista de 8 a 15 fatos com número, fonte, título, data e link.`;
+        + `\nNão repita estes temas recentes:\n${ultimos}${recado}${ref}\nEntregue: tema, pergunta-gancho, por que agora, formato da biblioteca, ângulo "no seu bolso", e uma lista de 8 a 15 fatos com número, fonte, título, data e link.`;
       fala('pesquisador', pedido, { de: 'Estúdio' });
       const r = await agente('pesquisador', 'pauta', [{ role: 'user', content: pedido }], { schema: false });
       fala('pesquisador', r.texto, { fontes: r.fontes.slice(0, 20) });
@@ -243,6 +273,7 @@ async function executar(id) {
 
     // 10. APROVAÇÃO humana (pode desligar em Configurações)
     aprovacao: async () => {
+      if (cfg.entrega === 'whatsapp') { log('aprovacao', 'Entrega pelo WhatsApp: você revisa no celular antes de postar.'); return; }
       if (!cfg.aprovacaoHumana) { log('aprovacao', 'Aprovação humana desligada: segue direto.'); e.dados.aprovado = true; return; }
       if (e.dados.aprovado) return;
       e.etapas.aprovacao.status = 'aguardando';
@@ -255,6 +286,7 @@ async function executar(id) {
 
     // 11. PUBLICAR no horário configurado
     publicar: async () => {
+      if (cfg.entrega === 'whatsapp') return entregarWhatsapp();
       if (!process.env.INSTAGRAM_TOKEN) {
         e.etapas.publicar.status = 'manual';
         log('publicar', 'Sem token do Instagram: baixe o MP4 e a legenda no painel e poste pelo app (aí você também escolhe a música).');
@@ -276,9 +308,42 @@ async function executar(id) {
     },
   };
 
+  // manda o vídeo pronto + legenda + fontes no WhatsApp do João
+  async function entregarWhatsapp() {
+    const ok = process.env.WHATSAPP_TOKEN && process.env.WHATSAPP_PHONE_ID && process.env.WHATSAPP_PARA;
+    if (!ok) {
+      e.etapas.publicar.status = 'manual';
+      log('publicar', 'WhatsApp ainda não configurado: baixe o MP4 e a legenda aqui no painel.');
+      return 'pausa';
+    }
+    const base = process.env.PUBLIC_BASE_URL;
+    const titulo = e.dados.roteiro.titulo;
+    const mp4 = path.join(pasta, 'video.mp4'), zap = path.join(pasta, 'whatsapp.mp4');
+    if (base) {
+      // o WhatsApp aceita vídeo de até 16 MB: se passar, faz uma cópia mais leve
+      if (fs.statSync(mp4).size > 15e6 && !fs.existsSync(zap)) {
+        log('publicar', 'Vídeo maior que 15 MB: criando cópia leve para o WhatsApp...');
+        await rodar('ffmpeg', ['-v', 'error', '-y', '-i', mp4, '-vf', 'scale=720:-2', '-c:v', 'libx264', '-crf', '28', '-preset', 'veryfast', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', zap], () => {}, 15 * 60e3);
+      }
+      const chave = e.dados.chaveMidia ||= Math.random().toString(36).slice(2) + Date.now().toString(36);
+      salvar();
+      const arq = fs.existsSync(zap) ? 'whatsapp.mp4' : 'video.mp4';
+      await whatsappVideo(`${base}/midia/${id}/${chave}/${arq}`, `🎬 ${titulo}\nEstilo ${e.estilo} · pronto para postar às ${cfg.horarioPostagem}`);
+      log('publicar', 'Vídeo enviado no WhatsApp.');
+    } else {
+      await whatsappTexto(`🎬 ${titulo} está pronto. Baixe o vídeo no painel (falta configurar o endereço público para ele chegar direto aqui).`);
+    }
+    await whatsappTexto('📝 LEGENDA (copie e cole):\n\n' + e.dados.post.legenda);
+    await whatsappTexto('💬 1º COMENTÁRIO (fontes):\n\n' + e.dados.post.comentario);
+    log('publicar', 'Legenda e fontes enviadas no WhatsApp. Agora é só postar.');
+    e.dados.entregue = { quando: new Date().toISOString(), canal: 'whatsapp' };
+    e.etapas.publicar.status = 'manual';
+    return 'pausa';
+  }
+
   e.status = 'rodando'; salvar();
   for (const s of ETAPAS) {
-    const st = e.etapas[s.id];
+    const st = (e.etapas[s.id] ||= { status: 'esperando', log: [] });
     if (st.status === 'ok') continue;
     if (st.status === 'aguardando' || st.status === 'manual') { e.status = s.id === 'aprovacao' ? 'aguardando aprovação' : s.id === 'voz' ? 'aguardando voz' : 'pronto para postar'; salvar(); return; }
     st.status = 'rodando'; st.inicio = new Date().toISOString(); salvar();

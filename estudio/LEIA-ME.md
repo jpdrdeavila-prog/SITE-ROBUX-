@@ -3,13 +3,14 @@
 Um site estilo n8n onde uma equipe de agentes do Claude faz o vídeo do dia sozinha e conversa entre si para acertar:
 
 ```
-Pesquisador ──► Checador ──► Roteirista ──► Revisor
+Olheiro (estuda outros perfis) ──► Pesquisador ──► Checador ──► Roteirista ──► Revisor
  (web)          (web)                         │
                                               ▼
 Render MP4 ◄── Sincronizar ◄── Voz ◄──── Diretor de cenas (motor 3D)
    │
    ▼
-Redator (legenda + fontes) ──► SUA APROVAÇÃO ──► Postar no Instagram (+ fontes no 1º comentário)
+Redator (legenda + fontes) ──► chega PRONTO no seu WhatsApp (vídeo + legenda + fontes) ──► você posta
+                               (ou, se preferir: aprovação no painel ──► posta sozinho no Instagram)
 
 Todo dia à noite: Analista lê as métricas → relatório → recado para o Pesquisador do dia seguinte
 ```
@@ -19,6 +20,8 @@ Como eles conversam:
 - O **Revisor** dá nota ao roteiro. Abaixo de 8, o **Roteirista** reescreve. Até 3 rodadas.
 - O **motor 3D** testa o arquivo do **Diretor**. Se der erro, o Diretor recebe o erro e corrige. Até 3 tentativas.
 - O **Analista** manda um recado para o Pesquisador com o que funcionou nas métricas.
+
+No painel tem um **escritório animado**: cada agente é um bonequinho na sua mesa, digitando rápido quando está trabalhando, com a tela cheia de código. A cada 9 segundos um deles toma café, um depois do outro. Quem terminou ganha um ✓ e quem precisa de você levanta a mão.
 
 Tudo aparece no painel: os nós acendem conforme cada etapa termina, e a aba "Conversa dos agentes" mostra quem falou o quê, com as fontes.
 
@@ -30,6 +33,7 @@ Tudo aparece no painel: os nós acendem conforme cada etapa termina, e a aba "Co
 | ELEVENLABS_API_KEY + ELEVENLABS_VOICE_ID | voz automática | elevenlabs.io → Profile → API Key; o ID da voz fica em Voices → (sua voz) → ID | Não: sem elas, o painel pede o MP3 e você envia |
 | INSTAGRAM_TOKEN + INSTAGRAM_USER_ID | postar e ler métricas | Meta for Developers (passo a passo abaixo) | Não: sem eles, você baixa o MP4 e posta pelo app |
 | PUBLIC_BASE_URL | o Instagram baixa o vídeo deste endereço | o domínio do seu servidor (ex.: https://estudio.seudominio.com) | Só para postar automático |
+| WHATSAPP_TOKEN + WHATSAPP_PHONE_ID + WHATSAPP_PARA | receber o vídeo pronto, a legenda e as fontes no WhatsApp | Meta for Developers → app → produto WhatsApp (passo a passo abaixo) | Não: sem eles, você baixa no painel |
 | TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID | avisos no celular (aprovar, erro, relatório) | fale com @BotFather no Telegram | Não |
 | PAINEL_SENHA | protege o painel (usuário: qualquer um, senha: esta) | você inventa | **Sim** se o painel estiver na internet |
 
@@ -45,6 +49,16 @@ Depois de salvar, clique em **Testar conexões**: aparece ✅ ou ❌ para Claude
 5. O `INSTAGRAM_USER_ID` é o ID da conta do Instagram (aparece no Explorador da Graph API em `me/accounts?fields=instagram_business_account`).
 
 Observação: a música da biblioteca do Instagram **não** pode ser colocada pela API. Se quiser música do Instagram, deixe a aprovação ligada e poste pelo app.
+
+### WhatsApp (API oficial da Meta)
+1. Em developers.facebook.com, no mesmo app do Instagram (ou num novo), adicione o produto **WhatsApp**.
+2. A Meta dá um número de teste. Copie o **ID do número de telefone** (WHATSAPP_PHONE_ID) e gere um **token permanente** (usuário do sistema no Gerenciador de Negócios) para WHATSAPP_TOKEN.
+3. Cadastre o seu celular como destinatário e coloque em WHATSAPP_PARA (ex.: 5511999998888).
+4. Importante: o WhatsApp só deixa a empresa mandar mensagem livre se você falou com aquele número nas últimas 24 h. Mande um "oi" para o número do bot uma vez por dia (de manhã), ou crie um modelo de mensagem aprovado pela Meta.
+5. O vídeo chega direto se o PUBLIC_BASE_URL estiver configurado. Acima de 15 MB, o Estúdio faz uma cópia mais leve sozinho.
+
+### Olheiro (perfis de referência)
+Em Configurações, liste os perfis que ele deve estudar (sem @). Com o token do Instagram, ele lê os posts recentes, as curtidas e os comentários de contas profissionais públicas pela API oficial. Sem token, ele pesquisa na web. Ele só estuda tema e formato: nada de copiar texto ou vídeo de ninguém.
 
 ## Onde rodar
 

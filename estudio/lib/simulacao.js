@@ -10,6 +10,7 @@ export function simular({ sistema, schema }) {
   const p = schema?.properties || {};
   if (sistema.includes('DIRETOR')) return r('```js\n' + fs.readFileSync(path.join(SKILL, 'videos', 'exemplo-formatos.js'), 'utf8') + '\n```');
   if (!schema) return r('(simulação) Pesquisa feita: tema de teste com 8 fatos e fontes.');
+  if (p.temas_quentes) return r('', { temas_quentes: [{ tema: '13º salário', perfil: '@exemplo', sinal: '3x mais comentários' }], padroes: ['gancho com número'], ideias_para_hoje: [{ tema: 'Ideia teste', formato: 'Dominó', gancho: 'E se...?' }], recado_para_pesquisador: 'teste' });
   if (p.fatos) return r('', { tema: 'Tema de teste', pergunta_gancho: 'Isso mexe no seu bolso?', por_que_agora: 'teste', formato: 'E na sua vida?', angulo_bolso: 'teste', fatos: FATOS, cuidados: [] });
   if (p.fatos_confirmados) return r('', { aprovado: true, resumo: 'Tudo confere (simulação).', problemas: [], fatos_confirmados: FATOS });
   if (p.segs) return r('', { titulo: 'Vídeo de teste', formato: 'E na sua vida?', metafora: 'cofre', segs: ['Fala um *teste*.', 'Fala dois.', 'Fala três?', 'Vem que eu te explico de forma estérea.', 'Comenta *ESTÉREO*.'], narracao: 'Fala um teste.\nFala dois.', capitulos: [] });

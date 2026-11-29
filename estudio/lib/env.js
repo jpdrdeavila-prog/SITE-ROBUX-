@@ -14,6 +14,9 @@ export const CHAVES = [
   ['INSTAGRAM_TOKEN', 'Token do Instagram (Graph API)'],
   ['INSTAGRAM_USER_ID', 'ID da conta do Instagram'],
   ['PUBLIC_BASE_URL', 'Endereço público do painel'],
+  ['WHATSAPP_TOKEN', 'WhatsApp: token da Cloud API'],
+  ['WHATSAPP_PHONE_ID', 'WhatsApp: ID do número que envia'],
+  ['WHATSAPP_PARA', 'WhatsApp: seu número (com 55 e DDD)'],
   ['TELEGRAM_BOT_TOKEN', 'Telegram: token do bot'],
   ['TELEGRAM_CHAT_ID', 'Telegram: ID do chat'],
 ];
@@ -45,5 +48,5 @@ export function salvarChaves(novas) {
 }
 
 export function statusChaves() {
-  return CHAVES.map(([k, nome]) => ({ k, nome, ok: !!process.env[k], dica: k === 'PUBLIC_BASE_URL' || k === 'INSTAGRAM_USER_ID' || k === 'ELEVENLABS_VOICE_ID' || k === 'TELEGRAM_CHAT_ID' ? (process.env[k] || '') : '' }));
+  return CHAVES.map(([k, nome]) => ({ k, nome, ok: !!process.env[k], dica: k === 'PUBLIC_BASE_URL' || k === 'INSTAGRAM_USER_ID' || k === 'ELEVENLABS_VOICE_ID' || k === 'TELEGRAM_CHAT_ID' || k === 'WHATSAPP_PHONE_ID' ? (process.env[k] || '') : '' }));
 }
