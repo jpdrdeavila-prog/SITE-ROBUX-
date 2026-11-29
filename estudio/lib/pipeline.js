@@ -280,7 +280,7 @@ async function executar(id) {
       e.status = 'aguardando aprovação';
       log('aprovacao', 'Esperando você assistir e aprovar no painel.');
       const base = process.env.PUBLIC_BASE_URL;
-      await avisar(`🎬 Vídeo pronto para aprovar: "${e.dados.roteiro.titulo}" (estilo ${e.estilo}).${base ? `\n${base}/#/execucao/${id}` : ''}`);
+      await avisar(`🎬 Vídeo pronto para aprovar: "${e.dados.roteiro.titulo}" (estilo ${e.estilo}).${base ? `\n${base}/painel.html#/execucao/${id}` : ''}`);
       return 'pausa';
     },
 
