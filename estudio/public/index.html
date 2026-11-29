@@ -78,7 +78,12 @@ video{max-height:520px}
   <span class="pill" id="relogio"></span>
 </header>
 <main id="tela"></main>
-<script src="/escritorio.js"></script>
+<div id="salaFixa" style="display:none;width:100%;height:clamp(340px,52vw,560px);border-radius:10px;overflow:hidden;background:#141519"></div>
+<script type="importmap">{"imports":{"three":"/engine/lib/three.module.min.js","three/addons/geometries/":"/engine/lib/","three/addons/postprocessing/":"/engine/lib/postprocessing/"}}</script>
+<script type="module">
+import { criarEscritorio } from '/escritorio3d.js';
+window.criarEscritorio = criarEscritorio; dispatchEvent(new Event('sala3d'));
+</script>
 <div class="drawer" id="drawer"></div>
 
 <script>
@@ -98,6 +103,8 @@ async function carregar() {
   desenhar();
 }
 function desenhar() {
+  // tira o escritório 3D da tela antes de redesenhar (senão ele seria apagado junto)
+  const fixa = document.getElementById('salaFixa'); if (fixa.parentElement !== document.body) { fixa.style.display = 'none'; document.body.append(fixa); }
   $('#nav').innerHTML = Object.entries(TELAS).map(([k, n]) => `<button class="${k === tela ? 'on' : ''}" onclick="ir('${k}')">${n}</button>`).join('');
   $('#agendaPill').innerHTML = `<span class="dot" style="background:${S.config.ativo ? 'var(--ok)' : 'var(--erro)'}"></span> agenda ${S.config.ativo ? 'ligada' : 'desligada'}`;
   $('#relogio').textContent = `Brasília ${S.agora.hora}`;
@@ -118,7 +125,7 @@ function telaFluxo() {
         <button class="btn" onclick="criar()">▶ Rodar fluxo</button>
       </div>
     </div>
-    <div class="caixa"><h2>O escritório</h2><div id="salaBox" style="overflow:hidden"><canvas id="sala" style="display:block;margin:0 auto;border-radius:10px;image-rendering:pixelated" aria-label="Escritório animado com os agentes trabalhando"></canvas></div></div>
+    <div class="caixa"><h2>O escritório</h2><div id="salaBox" aria-label="Escritório 3D com os agentes trabalhando"></div><div class="mini" style="margin-top:8px">Arraste para girar. Quem trabalha digita rápido; a cada 9 segundos um deles toma café; ✓ = terminou; braço levantado = precisa de você.</div></div>
     ${e ? `
     <div class="caixa"><h2>${esc(e.dados?.roteiro?.titulo || e.dados?.pauta?.tema || e.ideia || 'Vídeo do dia')}</h2>
       <div class="mini" style="margin-bottom:10px">Execução ${esc(e.id)} · estilo ${esc(e.estilo)} · ${esc(e.status)} · gasto ~US$ ${(e.custo || 0).toFixed(2)} · ${quando(e.criado)}
@@ -148,10 +155,15 @@ function estadoSala(e) {
   }
   return out;
 }
+// o escritório 3D é criado uma vez só e mudado de lugar a cada redesenho (sem recriar o WebGL)
 function montarSala(e) {
-  const cv = document.getElementById('sala'); if (!cv) return;
-  if (sala) cancelAnimationFrame(sala.raf);
-  sala = new Escritorio(cv, S.mesas.map(m => ({ id: m.id, nome: m.nome, cor: COR_MESA[m.id] || '#aaa' })));
+  const lugar = document.getElementById('salaBox'), fixa = document.getElementById('salaFixa');
+  if (!lugar) { fixa.style.display = 'none'; document.body.append(fixa); return; }
+  fixa.style.display = ''; lugar.append(fixa);
+  if (!sala) {
+    if (!window.criarEscritorio) { addEventListener('sala3d', () => montarSala(execAtual), { once: true }); return; }
+    sala = window.criarEscritorio(fixa, S.mesas.map(m => ({ id: m.id, nome: m.nome, cor: COR_MESA[m.id] || '#aaa' })));
+  }
   sala.estado(estadoSala(e));
 }
 function msgHtml(m) {

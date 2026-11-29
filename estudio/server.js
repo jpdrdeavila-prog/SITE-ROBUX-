@@ -59,6 +59,12 @@ async function rota(req, res) {
 
   if (!autorizado(req)) { res.writeHead(401, { 'www-authenticate': 'Basic realm="Estudio"' }); return res.end('Senha necessária'); }
 
+  // bibliotecas 3D do motor da skill (three.js) usadas pelo escritório
+  if (p.startsWith('/engine/lib/')) {
+    const base = path.join((await import('./lib/agentes.js')).SKILL, 'engine', 'lib');
+    const f = path.join(base, path.normalize(p.slice('/engine/lib/'.length)).replace(/^(\.\.[/\\])+/, ''));
+    return enviarArquivo(req, res, f.startsWith(base) ? f : base);
+  }
   if (!p.startsWith('/api/')) {
     const f = path.join(PUB, p === '/' ? 'index.html' : path.normalize(p).replace(/^(\.\.[/\\])+/, ''));
     return enviarArquivo(req, res, f.startsWith(PUB) ? f : path.join(PUB, 'index.html'));
