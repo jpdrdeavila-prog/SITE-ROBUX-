@@ -95,6 +95,7 @@ function estadoSala(e) {
       : sts.some(x => x.status === 'aguardando' || x.status === 'manual') ? { status: 'aguardando' }
       : e && sts.every(x => x.status === 'ok') ? { status: 'ok' } : { status: 'esperando' };
   }
+  out._festa = !!e && (e.status === 'publicado' || (e.etapas?.publicar?.status === 'manual' && !!e.dados?.entregue));
   return out;
 }
 
@@ -102,7 +103,7 @@ function atualizar(e) {
   exec = e;
   const st = estadoSala(e);
   sala?.estado(st);
-  const prontos = Object.values(st).filter(x => x.status === 'ok').length;
+  const prontos = MESAS.filter(m => st[m.id].status === 'ok').length;
   $('#titulo').textContent = e ? (e.dados?.roteiro?.titulo || e.dados?.pauta?.tema || e.ideia || 'Vídeo do dia') : 'Nenhum vídeo hoje ainda';
   $('#sub').textContent = e ? `${prontos} de ${MESAS.length} tarefas prontas · ${e.status}` : 'A equipe começa sozinha no horário da agenda.';
   $('#prog').style.width = (prontos / Math.max(1, MESAS.length) * 100) + '%';
