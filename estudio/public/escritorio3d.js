@@ -29,7 +29,7 @@ export function criarEscritorio(box, mesas, opcoes = {}) {
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = celular ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
   const cena = new THREE.Scene(); cena.background = new THREE.Color('#141519');
-  const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 60);
+  const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 400);
 
   // ---------- utilidades ----------
   const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, metalness: 0, ...o });
@@ -105,14 +105,60 @@ export function criarEscritorio(box, mesas, opcoes = {}) {
   por(new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.25), new THREE.MeshStandardMaterial({ map: quadroB.t, roughness: 0.6 })), -5.6, 1.7, -LZ + 0.06);
   por(caixa(2.08, 1.33, 0.04, mat('#c9ccd3'), 0, false), -5.6, 1.7, -LZ + 0.03);
 
-  // janela com a cidade (parede da esquerda)
-  const cidade = canvasTex(2048, 1024);
-  { const g = cidade.g; g.scale(2, 2); const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#8fb9e6'); gr.addColorStop(0.7, '#dfe8ef'); gr.addColorStop(1, '#c9d3da'); g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
-    for (let i = 0; i < 46; i++) { const w = 30 + Math.random() * 70, h = 80 + Math.random() * 300, x = Math.random() * 1024; g.fillStyle = ['#7d8a96', '#8f9ba6', '#6b7785', '#a2acb5'][i % 4]; g.fillRect(x, 512 - h, w, h); g.fillStyle = '#ffffff33'; for (let j = 512 - h + 8; j < 505; j += 14) for (let k = x + 5; k < x + w - 6; k += 12) g.fillRect(k, j, 6, 7); }
-    g.fillStyle = '#5f8f5a'; for (let i = 0; i < 40; i++) { g.beginPath(); g.arc(Math.random() * 1024, 500 + Math.random() * 20, 18 + Math.random() * 20, 0, 7); g.fill(); } }
-  por(new THREE.Mesh(new THREE.PlaneGeometry(9, 2.5), basico('#fff', { map: cidade.t, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })), -LX + 0.04, 1.65, 1.2, Math.PI / 2);
-  for (let i = 0; i <= 4; i++) por(caixa(0.08, 2.5, 0.08, mat('#1d1e22'), 0, false), -LX + 0.05, 1.65, 1.2 - 4.5 + i * 2.25);
-  por(caixa(0.25, 0.08, 9.1, mat('#1d1e22'), 0, false), -LX + 0.12, 0.42, 1.2);
+  // ---------- janelão de verdade na parede da esquerda: vão na parede + cidade 3D lá fora ----------
+  // a face -x da caixa da sala some e a parede é refeita em 4 pedaços em volta do vão
+  sala.material[1].visible = false;
+  const JZ0 = -3.3, JZ1 = 5.7, JY0 = 0.4, JY1 = 2.95, ESPW = 0.3, MAT_PAREDE_E = mat('#43454c');
+  const pedaco = (z0, z1, y0, y1) => por(caixa(ESPW, y1 - y0, z1 - z0, MAT_PAREDE_E), -LX - ESPW / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+  pedaco(-LZ, JZ0, 0, ALT); pedaco(JZ1, LZ, 0, ALT); pedaco(JZ0, JZ1, 0, JY0); pedaco(JZ0, JZ1, JY1, ALT);
+  // caixilhos de alumínio escuro com profundidade
+  const MAT_CAIXILHO = mat('#1b1c20', { metalness: 0.6, roughness: 0.35 });
+  const nV = 5; for (let i = 0; i < nV; i++) por(caixa(ESPW + 0.04, JY1 - JY0, 0.07, MAT_CAIXILHO, 0.01), -LX - ESPW / 2, (JY0 + JY1) / 2, JZ0 + (JZ1 - JZ0) * i / (nV - 1));
+  por(caixa(ESPW + 0.04, 0.07, JZ1 - JZ0, MAT_CAIXILHO, 0.01), -LX - ESPW / 2, JY0 + 0.035, (JZ0 + JZ1) / 2);
+  por(caixa(ESPW + 0.04, 0.07, JZ1 - JZ0, MAT_CAIXILHO, 0.01), -LX - ESPW / 2, JY1 - 0.035, (JZ0 + JZ1) / 2);
+  por(caixa(0.06, 0.04, JZ1 - JZ0, MAT_CAIXILHO, 0, false), -LX - ESPW / 2, 2.25, (JZ0 + JZ1) / 2);
+  por(caixa(0.32, 0.05, JZ1 - JZ0 + 0.1, mat('#d9d6cf', { roughness: 0.5 }), 0.01), -LX + 0.12, JY0 - 0.02, (JZ0 + JZ1) / 2); // peitoril
+  // vidro: quase invisível, com um reflexo diagonal suave
+  const reflexo = canvasTex(512, 256);
+  { const g = reflexo.g; g.clearRect(0, 0, 512, 256); const gr = g.createLinearGradient(0, 0, 512, 256); gr.addColorStop(0, 'rgba(255,255,255,0.0)'); gr.addColorStop(0.42, 'rgba(255,255,255,0.0)'); gr.addColorStop(0.47, 'rgba(255,255,255,0.22)'); gr.addColorStop(0.52, 'rgba(255,255,255,0.0)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.10)'); gr.addColorStop(0.63, 'rgba(255,255,255,0.0)'); g.fillStyle = gr; g.fillRect(0, 0, 512, 256); }
+  const vidro = new THREE.Mesh(new THREE.PlaneGeometry(JZ1 - JZ0, JY1 - JY0), new THREE.MeshBasicMaterial({ map: reflexo.t, color: '#dfefff', transparent: true, opacity: 0.55, depthWrite: false, toneMapped: false }));
+  por(vidro, -LX - ESPW / 2, (JY0 + JY1) / 2, (JZ0 + JZ1) / 2, Math.PI / 2);
+
+  // céu (cúpula com degradê) e névoa na distância
+  const ceu = canvasTex(16, 512);
+  { const g = ceu.g, gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#5f97d6'); gr.addColorStop(0.42, '#a9cbec'); gr.addColorStop(0.5, '#dbe7f1'); gr.addColorStop(0.56, '#c9d4dd'); gr.addColorStop(1, '#8e9aa5'); g.fillStyle = gr; g.fillRect(0, 0, 16, 512); }
+  const cupula = new THREE.Mesh(new THREE.SphereGeometry(150, 32, 16), new THREE.MeshBasicMaterial({ map: ceu.t, side: THREE.BackSide, fog: false, toneMapped: false }));
+  cena.add(cupula);
+  cena.fog = new THREE.Fog('#cdd8e2', 40, 170);
+  // chão da cidade lá embaixo (estamos num andar alto)
+  const CHAO_CIDADE = -45;
+  const ruas = canvasTex(512, 512);
+  { const g = ruas.g; g.fillStyle = '#6c737a'; g.fillRect(0, 0, 512, 512); g.fillStyle = '#4c5258'; for (let k = 0; k < 512; k += 64) { g.fillRect(k, 0, 10, 512); g.fillRect(0, k, 512, 10); } g.fillStyle = '#5f8f5a'; for (let k = 0; k < 30; k++) { g.beginPath(); g.arc(Math.random() * 512, Math.random() * 512, 6 + Math.random() * 10, 0, 7); g.fill(); } }
+  ruas.t.wrapS = ruas.t.wrapT = THREE.RepeatWrapping; ruas.t.repeat.set(12, 12);
+  const chaoC = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshBasicMaterial({ map: ruas.t }));
+  chaoC.rotation.x = -Math.PI / 2; chaoC.position.set(-120, CHAO_CIDADE, 0); cena.add(chaoC);
+  // fachada com janelas (algumas acesas, outras com reflexo do céu)
+  const fachada = canvasTex(256, 512);
+  { const g = fachada.g; g.fillStyle = '#ffffff'; g.fillRect(0, 0, 256, 512);
+    for (let y = 6; y < 512; y += 16) for (let x = 6; x < 256; x += 32) { const r = Math.random(); g.fillStyle = r < 0.12 ? '#fff1c9' : r < 0.55 ? '#9fb6cc' : '#7c90a6'; g.fillRect(x, y, 24, 11); }
+    g.fillStyle = 'rgba(0,0,0,0.12)'; for (let y = 0; y < 512; y += 16) g.fillRect(0, y, 256, 2); }
+  fachada.t.wrapS = fachada.t.wrapT = THREE.RepeatWrapping;
+  const predios = []; // [x, z, largura, profundidade, altura]
+  for (let gx = 0; gx < 10; gx++) for (let gz = 0; gz < 14; gz++) {
+    if (Math.random() < 0.2) continue;
+    const x = -28 - gx * 13 + (Math.random() - 0.5) * 5, z = -80 + gz * 13 + (Math.random() - 0.5) * 5;
+    // a maioria abaixo da nossa altura (vemos os telhados), alguns arranha-céus passam do horizonte
+    const r = Math.random(), alt = r < 0.75 ? 14 + Math.random() * 24 : r < 0.95 ? 40 + Math.random() * 12 : 56 + Math.random() * 26;
+    predios.push([x, z, 7 + Math.random() * 6, 7 + Math.random() * 6, alt]);
+  }
+  const instPredios = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ map: fachada.t, roughness: 0.6, metalness: 0.1, emissive: '#ffffff', emissiveMap: fachada.t, emissiveIntensity: 0.5 }), predios.length);
+  { const o = new THREE.Object3D(), c = new THREE.Color(), tons = ['#d7dce2', '#c4ccd6', '#e6e1d8', '#b8c2cc', '#d0d6dc'];
+    predios.forEach(([x, z, w, d, h], i) => { o.position.set(x, CHAO_CIDADE + h / 2, z); o.scale.set(w, h, d); o.updateMatrix(); instPredios.setMatrixAt(i, o.matrix); instPredios.setColorAt(i, c.set(tons[i % tons.length])); }); }
+  cena.add(instPredios);
+  // topos dos prédios (lajes e caixas d'água) para não parecer bloco liso
+  const instTopo = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat('#8d959e'), predios.length);
+  { const o = new THREE.Object3D(); predios.forEach(([x, z, w, d, h], i) => { o.position.set(x + w * 0.15, CHAO_CIDADE + h + 1, z - d * 0.1); o.scale.set(w * 0.35, 2, d * 0.35); o.updateMatrix(); instTopo.setMatrixAt(i, o.matrix); }); }
+  cena.add(instTopo);
 
   // TV com gráfico (canto da janela)
   const tvTex = canvasTex(512, 300);
