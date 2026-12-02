@@ -114,7 +114,7 @@ function atualizar(e) {
   const pedido = !e ? null
     : e.etapas?.voz?.status === 'aguardando' ? ['🎙️ Falta a voz: envie o MP3', '/painel.html#/execucao/' + e.id]
     : e.etapas?.aprovacao?.status === 'aguardando' ? ['🎬 Aprovar o vídeo', '/painel.html#/execucao/' + e.id]
-    : e.etapas?.publicar?.status === 'manual' ? [e.dados?.entregue ? '📲 Chegou no seu WhatsApp: é só postar' : '📲 Vídeo pronto: baixar e postar', '/painel.html#/execucao/' + e.id]
+    : e.etapas?.publicar?.status === 'manual' ? [e.dados?.entregue ? '📲 Chegou no app do Claude: é só postar' : '📲 Vídeo pronto: baixar e postar', '/painel.html#/execucao/' + e.id]
     : e.status === 'erro' ? ['⚠️ Deu erro: ver o que foi', '/painel.html#/execucao/' + e.id] : null;
   av.hidden = !pedido; if (pedido) { av.textContent = pedido[0]; av.href = pedido[1]; }
   $('#dica').hidden = !!pedido || !!aberto;

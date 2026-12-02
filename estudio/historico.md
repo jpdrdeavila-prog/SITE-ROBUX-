@@ -1,0 +1,12 @@
+# Histórico de vídeos (a rotina diária lê para não repetir tema)
+
+AAAA-MM-DD | tema | estilo | arquivo
+--- | --- | --- | ---
+2026-11-20 | Lula: o Brasil vai andar? | A | lula-promessas.mp4
+2026-11-21 | Pablo Escobar | A | pablo-escobar.mp4
+2026-11-22 | Banco Master | A | banco-master.mp4
+2026-11-23 | Mega da Virada: pra onde vai o dinheiro | A | mega-virada.mp4
+2026-11-23 | Robô do Musk carregando malas | A | optimus-malas.mp4
+2026-11-24 | Nota fiscal no imóvel | C | nota-imovel.mp4
+2026-11-25 | 13º salário: a 2ª parcela pode vir maior | B | (aguardando voz)
+2026-11-25 | 13º do INSS | C | (aguardando voz)
