@@ -10,3 +10,4 @@ AAAA-MM-DD HH:MM | tema | estilo | arquivo | media_id
 2026-11-24 | Nota fiscal no imóvel | C | nota-imovel.mp4
 2026-11-25 | 13º salário: a 2ª parcela pode vir maior | B | (aguardando voz)
 2026-11-25 | 13º do INSS | C | (aguardando voz)
+2026-12-02 10:48 | O PIB caiu: o que muda no seu bolso? | A | pib-caiu.mp4 (aguardando voz) | -
