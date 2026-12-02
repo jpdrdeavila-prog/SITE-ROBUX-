@@ -1,7 +1,7 @@
 # Histórico de vídeos (a rotina diária lê para não repetir tema)
 
-AAAA-MM-DD | tema | estilo | arquivo
---- | --- | --- | ---
+AAAA-MM-DD HH:MM | tema | estilo | arquivo | media_id
+--- | --- | --- | --- | ---
 2026-11-20 | Lula: o Brasil vai andar? | A | lula-promessas.mp4
 2026-11-21 | Pablo Escobar | A | pablo-escobar.mp4
 2026-11-22 | Banco Master | A | banco-master.mp4
