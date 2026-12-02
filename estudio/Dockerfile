@@ -6,6 +6,6 @@ WORKDIR /app
 COPY . /app
 WORKDIR /app/estudio
 RUN npm ci --omit=dev || npm install --omit=dev
-ENV PORT=3000 NODE_ENV=production
+ENV PORT=3000 NODE_ENV=production ESTUDIO_ENV_FILE=/app/estudio/dados/.env
 EXPOSE 3000
 CMD ["node", "server.js"]

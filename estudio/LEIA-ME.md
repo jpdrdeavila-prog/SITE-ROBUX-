@@ -62,7 +62,21 @@ Em Configurações, liste os perfis que ele deve estudar (sem @). Com o token do
 
 ## Onde rodar
 
-O render do vídeo 3D é pesado (cerca de 15 a 20 min para 70 s com 3 processos). Duas opções:
+O render do vídeo 3D é pesado (cerca de 15 a 20 min para 70 s com 3 processos).
+
+**Recomendado: Railway (no ar em uns 10 minutos, sem mexer em servidor)**
+1. Crie uma conta em railway.com e assine o plano Hobby (cerca de US$ 5/mês + o uso; o render pede uns 4 GB de RAM).
+2. **New Project → Deploy from GitHub repo →** escolha `SITE-ROBUX-` e o branch `claude/video-editing-analysis-fhcbir`. O arquivo `railway.json` já diz para usar o `estudio/Dockerfile`.
+3. No serviço criado, abra **Settings → Volumes → Add Volume** e monte em `/app/estudio/dados` (é onde ficam as chaves, os vídeos e o histórico; sem isso tudo some a cada atualização).
+4. Em **Variables**, crie só `PAINEL_SENHA` (a senha do site). As outras chaves você coloca depois pela página Configurações do próprio site.
+5. Em **Settings → Networking → Generate Domain**. Abra o endereço gerado (algo como `https://estudio-xxxx.up.railway.app`), entre com a senha e vá em ⚙ Configurações:
+   - cole a chave do Claude e a da ElevenLabs;
+   - em "Endereço público do painel", cole esse mesmo endereço do Railway;
+   - preencha o WhatsApp (e o Instagram, se quiser postar sozinho);
+   - clique em **Testar conexões** e depois em **Rodar fluxo** para o primeiro vídeo.
+6. Ligue a agenda em Configurações para ele trabalhar sozinho todo dia.
+
+Outras duas opções:
 
 **A) Servidor na nuvem (recomendado, roda mesmo com o seu computador desligado)**
 Uma VPS Linux com 4 vCPUs e 8 GB de RAM e Docker instalado. Na pasta do repositório:
