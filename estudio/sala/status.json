@@ -1,0 +1,86 @@
+{
+ "id": "2026-12-02",
+ "status": "aguardando voz",
+ "ideia": "Vídeo 1 do dia (pesquisando o tema)",
+ "dados": {
+  "roteiro": {
+   "titulo": "O PIB caiu: o que muda no seu bolso?"
+  }
+ },
+ "etapas": {
+  "referencias": {
+   "status": "ok"
+  },
+  "pauta": {
+   "status": "ok"
+  },
+  "checagem": {
+   "status": "ok"
+  },
+  "roteiro": {
+   "status": "ok"
+  },
+  "revisao": {
+   "status": "ok"
+  },
+  "cenas": {
+   "status": "ok"
+  },
+  "voz": {
+   "status": "aguardando"
+  },
+  "sync": {
+   "status": "esperando"
+  },
+  "render": {
+   "status": "esperando"
+  },
+  "legenda": {
+   "status": "esperando"
+  },
+  "aprovacao": {
+   "status": "esperando"
+  },
+  "publicar": {
+   "status": "esperando"
+  }
+ },
+ "conversa": [
+  {
+   "agente": "olheiro",
+   "texto": "Procurando o que está em alta hoje e olhando os concorrentes..."
+  },
+  {
+   "agente": "olheiro",
+   "texto": "Em alta hoje: PIB caiu 0,4% (IBGE, saiu hoje) e previsão do salário mínimo 2027 (R$ 1.741). Notícia do dia ganha: PIB."
+  },
+  {
+   "agente": "pesquisador",
+   "texto": "Tema: o PIB caiu 0,4% no 3º trimestre, 1ª queda desde 2021. Fontes: IBGE via InfoMoney, Money Times, Estadão."
+  },
+  {
+   "agente": "checador",
+   "texto": "Confirmado em 3 fontes: -0,4% no tri, comércio -1,3%, serviços -0,4%, +1,1% no ano, mercado esperava -0,2%."
+  },
+  {
+   "agente": "roteirista",
+   "texto": "Escrevendo: A economia brasileira encolheu pela primeira vez desde 2021..."
+  },
+  {
+   "agente": "revisor",
+   "texto": "Nota 8/10: gancho com número forte, um fato por fala, neutro. Aprovado."
+  },
+  {
+   "agente": "diretor",
+   "texto": "Montando as cenas: gráfico caindo, cidade que se apaga, loja, degraus dos trimestres."
+  },
+  {
+   "agente": "diretor",
+   "texto": "Cenas prontas (7 cenas, sem erro). Agora falta a voz."
+  },
+  {
+   "agente": "redator",
+   "texto": "Legenda e fontes prontas. Esperando o MP3 da narração."
+  }
+ ]
+}
