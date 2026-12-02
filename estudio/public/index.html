@@ -7,35 +7,34 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
 /* Tela cheia: o escritório 3D é o site. Por cima, só o topo e o cartão do bonequinho tocado. */
-:root{--bg:#141519;--vidro:#0e0f13cc;--borda:#ffffff1f;--txt:#f1f2f5;--fraco:#a3a8b8;--acc:#ffe14a;--ok:#5dff9e;--laranja:#f26a21;
-  --f-tit:"Space Grotesk",system-ui,sans-serif;--f-txt:Inter,system-ui,sans-serif;color-scheme:dark}
+:root{--bg:#fbe9d7;--vidro:#ffffffd9;--borda:#f0dcc4;--txt:#2a2d36;--fraco:#7c7368;--acc:#ffcf4a;--ok:#21a35a;--laranja:#f47a2c;
+  --f-tit:"Space Grotesk",system-ui,sans-serif;--f-txt:Inter,system-ui,sans-serif;color-scheme:light}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 var(--f-txt);overflow:hidden}
+html,body{height:100%;margin:0;color:var(--txt);font:14px/1.45 var(--f-txt);overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 35%,#fff6ea 0%,#fde6cf 55%,#f6cfae 100%)}
 #sala{position:fixed;inset:0}
-.topo{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:flex-start;gap:10px;
-  padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));
-  background:linear-gradient(#141519f0,#14151900);pointer-events:none}
-.topo>*{pointer-events:auto}
-.marca{font:700 15px var(--f-tit);letter-spacing:.08em;white-space:nowrap}
+.topo{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:5;
+  display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;background:var(--vidro);border:1px solid var(--borda);border-radius:18px;
+  box-shadow:0 10px 30px rgba(150,90,40,.12);backdrop-filter:blur(10px);max-width:760px;margin:0 auto}
+.marca{font:700 15px var(--f-tit);letter-spacing:.06em;white-space:nowrap}
 .marca b{color:var(--laranja)}
 .resumo{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
-.resumo .t{font:600 14px var(--f-txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.resumo .t{font:700 14px var(--f-txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .resumo .s{font-size:12px;color:var(--fraco)}
-.barra{height:4px;border-radius:9px;background:#ffffff1a;overflow:hidden;margin-top:6px;max-width:320px}
-.barra i{display:block;height:100%;width:0;background:var(--ok);transition:width .6s}
-.icone{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--vidro);border:1px solid var(--borda);color:var(--txt);text-decoration:none;font-size:18px;backdrop-filter:blur(8px)}
+.barra{height:6px;border-radius:9px;background:#f1e1cc;overflow:hidden;margin-top:5px}
+.barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5cbf73,#21a35a);border-radius:9px;transition:width .6s}
+.icone{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#fff;border:1px solid var(--borda);color:var(--txt);text-decoration:none;font-size:18px;flex:none}
 .aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:5;
-  background:var(--acc);color:#16171b;font-weight:700;padding:10px 16px;border-radius:99px;text-decoration:none;box-shadow:0 8px 24px #0008;white-space:nowrap}
-/* cartão do bonequinho */
+  background:var(--acc);color:#2a2d36;font-weight:700;padding:12px 18px;border-radius:99px;text-decoration:none;box-shadow:0 10px 26px rgba(150,90,40,.25);white-space:nowrap}
 .cartao{position:fixed;z-index:6;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);transform:translate(-50%,0);
-  width:min(440px,calc(100% - 32px));background:#16171cf2;border:1px solid var(--borda);border-radius:18px;padding:16px;box-shadow:0 18px 50px #000a;backdrop-filter:blur(10px)}
-.cartao h2{margin:0;font:700 20px var(--f-tit);display:flex;align-items:center;gap:8px}
-.cartao h2 i{width:10px;height:10px;border-radius:50%;display:inline-block}
+  width:min(440px,calc(100% - 24px));background:#fffdf9;border:1px solid var(--borda);border-radius:22px;padding:18px;box-shadow:0 20px 50px rgba(150,90,40,.22)}
+.cartao h2{margin:0;font:700 21px var(--f-tit);display:flex;align-items:center;gap:8px}
+.cartao h2 i{width:12px;height:12px;border-radius:50%;display:inline-block}
 .cartao .papel{color:var(--fraco);margin:4px 0 10px}
-.cartao .estado{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:#ffffff14}
-.cartao .ultima{margin-top:10px;background:#0d0e12;border-radius:12px;padding:10px 12px;font-size:13px;white-space:pre-wrap;max-height:30vh;overflow:auto;color:#d9dce5}
+.cartao .estado{display:inline-block;font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;background:#f6ecdf}
+.cartao .ultima{margin-top:10px;background:#f8f1e7;border-radius:14px;padding:11px 13px;font-size:13px;white-space:pre-wrap;max-height:30vh;overflow:auto;color:#3d3a35}
 .cartao .fechar{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--fraco);font-size:24px;cursor:pointer;padding:4px 8px}
-.dica{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);font-size:12px;color:var(--fraco);background:var(--vidro);padding:6px 12px;border-radius:99px;white-space:nowrap}
+.dica{position:fixed;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);font-size:12px;color:var(--fraco);background:var(--vidro);border:1px solid var(--borda);padding:7px 14px;border-radius:99px;white-space:nowrap}
 button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style>
 </head>
@@ -68,7 +67,7 @@ const PAPEL = {
 const FALA_DO = { olheiro: ['olheiro'], pesquisador: ['pesquisador'], checador: ['checador'], roteirista: ['roteirista', 'revisor'], diretor: ['diretor'], redator: ['redator'] };
 const COR = { olheiro: '#7aa8ff', pesquisador: '#4d7cff', checador: '#ff5a5f', roteirista: '#ffd24a', diretor: '#ff8af0', redator: '#ff8a5a' };
 const FALA_ETAPA = { referencias: 'olhando outros perfis...', pauta: 'pesquisando na web...', checagem: 'conferindo os fatos...', roteiro: 'escrevendo o roteiro...', revisao: 'revisando o roteiro...', cenas: 'montando as cenas 3D...', voz: 'gravando a voz...', sync: 'sincronizando a voz...', render: 'renderizando o vídeo...', legenda: 'escrevendo a legenda...', aprovacao: 'conferindo tudo...', publicar: 'mandando no WhatsApp...' };
-const ROT = { rodando: ['TRABALHANDO', '#ffb347'], ok: ['PRONTO', '#5dff9e'], aguardando: ['PRECISA DE VOCÊ', '#ffe14a'], esperando: ['NA FILA', '#a3a8b8'] };
+const ROT = { rodando: ['TRABALHANDO', '#d4760f'], ok: ['PRONTO ✓', '#21a35a'], aguardando: ['PRECISA DE VOCÊ', '#b38600'], esperando: ['NA FILA', '#8a8378'] };
 const $ = s => document.querySelector(s);
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -95,6 +94,7 @@ function estadoSala(e) {
       : sts.some(x => x.status === 'aguardando' || x.status === 'manual') ? { status: 'aguardando' }
       : e && sts.every(x => x.status === 'ok') ? { status: 'ok' } : { status: 'esperando' };
   }
+  out._titulo = e ? (e.dados?.roteiro?.titulo || e.dados?.pauta?.tema || e.ideia || '') : '';
   out._festa = !!e && (e.status === 'publicado' || (e.etapas?.publicar?.status === 'manual' && !!e.dados?.entregue));
   return out;
 }
