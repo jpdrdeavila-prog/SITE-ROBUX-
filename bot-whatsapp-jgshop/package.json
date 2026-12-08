@@ -1,0 +1,19 @@
+{
+  "name": "bot-reunioes-jg-shop",
+  "version": "1.0.0",
+  "description": "Bot que avisa o grupo Seller no WhatsApp antes das reuniões da JG Shop",
+  "main": "bot.js",
+  "private": true,
+  "scripts": {
+    "start": "node bot.js",
+    "teste": "node bot.js --teste",
+    "verificar": "node bot.js --verificar"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "qrcode-terminal": "^0.12.0",
+    "whatsapp-web.js": "^1.34.8"
+  }
+}
