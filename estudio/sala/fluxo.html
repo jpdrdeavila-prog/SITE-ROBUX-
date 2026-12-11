@@ -1,0 +1,206 @@
+<title>Estúdio Estéreo</title>
+<meta name="claude:search" content="Painel do estúdio de vídeos em forma de fluxo de agentes, no estilo de um editor de automação com nós ligados por linhas. Cada caixa é um agente da equipe (olheiro, pesquisador, checador, roteirista, diretor 3D, voz, render, redator, Instagram) com o que está fazendo agora. Fundo escuro pontilhado, linhas verdes nas etapas prontas.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: painel de produção, calmo e denso
+   IDEA editor de automação (nós e fios), cada nó é um agente da equipe
+   PICTURE o fluxo inteiro, do agendamento ao Instagram, com o estado de cada etapa
+   COLOUR grafite pontilhado, cartões cinza-escuro, verde = feito, laranja = trabalhando, vermelho = precisa de você
+   TYPE Inter 800 nos títulos + Inter
+   LAYOUT título e estado no topo; fluxo em serpentina (6 colunas no PC, 3 a 720px, 2 no celular); conversa embaixo */
+:root{color-scheme:dark;--bg:#1d1e23;--dot:#34363e;--card:#2a2b31;--card2:#232429;--edge:#3b3d45;--ink:#eceef2;--mute:#9a9ca6;--ok:#3fcf8e;--run:#ff9f43;--stop:#ff5a5f;--wait:#5c5f69}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);background-image:radial-gradient(var(--dot) 1.2px,transparent 1.3px);background-size:22px 22px;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:24px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1400px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0}
+.sub{color:var(--mute);margin:6px 0 0;font-size:15px}
+.sub b{color:var(--ink);font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--edge);background:var(--card2);border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px;white-space:nowrap}
+.pill i{width:9px;height:9px;border-radius:50%;background:var(--c,var(--wait))}
+.aviso{margin-top:16px;border:1px solid color-mix(in srgb,var(--stop) 55%,transparent);background:color-mix(in srgb,var(--stop) 12%,var(--bg));border-radius:12px;padding:12px 16px;font-size:15px}
+.aviso b{color:#ff8a8d}
+#canvas{position:relative;display:grid;column-gap:46px;row-gap:58px;padding:28px 6px 10px}
+#fios{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#fios path{fill:none;stroke-width:2}
+#fios .ok{stroke:var(--ok)}
+#fios .flui{stroke:var(--run);stroke-dasharray:7 6;animation:flui 1s linear infinite}
+#fios .fila{stroke:var(--wait);stroke-dasharray:4 6}
+#fios circle{stroke:var(--bg);stroke-width:2}
+@keyframes flui{to{stroke-dashoffset:-13}}
+.no{position:relative;z-index:1;background:var(--card);border:1.5px solid var(--edge);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.no[data-s=ok]{border-color:color-mix(in srgb,var(--ok) 55%,var(--edge))}
+.no[data-s=rodando]{border-color:var(--run);box-shadow:0 0 0 3px color-mix(in srgb,var(--run) 22%,transparent)}
+.no[data-s=aguardando]{border-color:var(--stop);box-shadow:0 0 0 3px color-mix(in srgb,var(--stop) 22%,transparent)}
+.no[data-s=manual]{border-color:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 22%,transparent)}
+.topo{display:flex;gap:10px;align-items:center}
+.ico{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--t)}
+.ico svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nome{font-weight:700;font-size:15px;line-height:1.2}
+.papel{color:var(--mute);font-size:13px;line-height:1.3}
+.est{font-size:13px;font-weight:600;color:var(--c)}
+.fala{font-size:13px;line-height:1.4;color:#c9cbd2;background:var(--card2);border-radius:8px;padding:7px 9px}
+.fala span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.fala:empty{display:none}
+.ferr{display:flex;flex-wrap:wrap;gap:5px}
+.ferr span{font-size:13px;color:var(--mute);border:1px dashed var(--edge);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.check{position:absolute;top:-9px;right:-9px;width:22px;height:22px;border-radius:50%;background:var(--ok);display:grid;place-items:center}
+.check svg{width:12px;height:12px;stroke:#10291d;stroke-width:3;fill:none}
+h2{font-size:20px;letter-spacing:-.01em;margin:0 0 12px}
+.cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.log li{background:var(--card);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;font-size:14px}
+.log li b{font-weight:700}
+.legenda{display:grid;gap:10px;font-size:14px;color:var(--mute)}
+.legenda div{display:flex;gap:10px;align-items:center}
+.legenda i{width:28px;height:0;border-top:2px solid var(--c)}
+.legenda i.d{border-top-style:dashed}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.log li{grid-template-columns:minmax(0,1fr);gap:2px}#canvas{column-gap:26px;row-gap:46px}}
+@media(prefers-reduced-motion:reduce){#fios .flui{animation:none}}
+</style>
+
+<div class="band">
+  <header>
+    <div>
+      <h1>Estúdio Estéreo</h1>
+      <p class="sub">Vídeo da vez: <b id="titulo">—</b></p>
+    </div>
+    <span class="pill" id="estado"><i></i><span>—</span></span>
+  </header>
+  <div class="aviso" id="aviso" hidden></div>
+  <div id="canvas"><svg id="fios" aria-hidden="true"></svg></div>
+</div>
+
+<div class="band cols">
+  <section>
+    <h2>O que a equipe disse</h2>
+    <ul class="log" id="log"></ul>
+  </section>
+  <section>
+    <h2>Como ler o fluxo</h2>
+    <div class="legenda">
+      <div><i style="--c:var(--ok)"></i>Etapa feita</div>
+      <div><i class="d" style="--c:var(--run)"></i>Trabalhando agora</div>
+      <div><i style="--c:var(--stop)"></i>Parado, precisa de você</div>
+      <div><i class="d" style="--c:var(--wait)"></i>Na fila</div>
+      <p style="margin:6px 0 0">Rodadas de vídeo às 10h47, 16h47 e 19h47. O relatório sai às 22h47 no app do Claude.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+{
+const DADOS = window.ESTUDIO || {exec:null, ultimoPost:null};
+const I = {
+  relogio:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+  olho:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  lupa:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+  check:'<path d="M5 12l4 4 10-10"/>',
+  pena:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
+  estrela:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  cubo:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>',
+  onda:'<path d="M3 12h3l2-5 4 10 3-7 2 2h4"/>',
+  filme:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>',
+  texto:'<path d="M5 6h14M5 11h14M5 16h9"/>',
+  envia:'<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.6" cy="7.4" r=".6"/>'
+};
+const NOS = [
+  {id:'agenda', nome:'Agenda', papel:'Dispara as rodadas', ico:'relogio', t:'#6b5cff', etapa:null, ferr:['3 vídeos/dia','relatório 22h47']},
+  {id:'olheiro', nome:'Olheiro', papel:'Vê o que os concorrentes postaram', ico:'olho', t:'#ff6d5a', etapa:'referencias', ferr:['Web','Instagram']},
+  {id:'pesquisador', nome:'Pesquisador', papel:'Escolhe o tema e junta os fatos', ico:'lupa', t:'#2f8cff', etapa:'pauta', ferr:['Web']},
+  {id:'checador', nome:'Checador', papel:'Confere cada número na fonte', ico:'check', t:'#1fae74', etapa:'checagem', ferr:['Fontes oficiais']},
+  {id:'roteirista', nome:'Roteirista', papel:'Escreve a narração', ico:'pena', t:'#d9468f', etapa:'roteiro', ferr:['Gancho','Roteiro']},
+  {id:'revisor', nome:'Revisor', papel:'Dá nota e pede ajustes', ico:'estrela', t:'#c79a1a', etapa:'revisao', ferr:['Nota 0–10']},
+  {id:'diretor', nome:'Diretor 3D', papel:'Monta as cenas 3D', ico:'cubo', t:'#e0782a', etapa:'cenas', ferr:['Motor 3D']},
+  {id:'voz', nome:'Voz', papel:'Grava a narração', ico:'mic', t:'#8a4dff', etapa:'voz', ferr:['ElevenLabs'], fala:'Gera o áudio da narração.'},
+  {id:'sync', nome:'Sincronia', papel:'Casa as cenas com a voz', ico:'onda', t:'#2aa3b8', etapa:'sync', ferr:['Tempo das falas'], fala:'Ajusta cada cena ao tempo da fala.'},
+  {id:'render', nome:'Render', papel:'Gera o vídeo 1080×1920', ico:'filme', t:'#e24b4b', etapa:'render', ferr:['MP4'], fala:'Transforma as cenas em vídeo.'},
+  {id:'redator', nome:'Redator', papel:'Legenda, hashtags e fontes', ico:'texto', t:'#4a8a3c', etapa:'legenda', ferr:['Legenda','Hashtags']},
+  {id:'instagram', nome:'Instagram', papel:'@estereoludico_', ico:'envia', t:'#d6249f', etapa:'publicar', ferr:['Windsor','1º comentário']}
+];
+const ROT = {ok:'Feito', rodando:'Trabalhando…', aguardando:'Precisa de você', esperando:'Na fila', manual:'Pronto para postar'};
+const COR = {ok:'var(--ok)', rodando:'var(--run)', aguardando:'var(--stop)', esperando:'var(--mute)', manual:'var(--ok)'};
+const NOMES = Object.fromEntries(NOS.map(n => [n.id, n.nome]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ex = DADOS.exec;
+const est = n => n.etapa ? (ex?.etapas?.[n.etapa]?.status || 'esperando') : (ex ? 'ok' : 'esperando');
+const ultimaFala = id => { const c = (ex?.conversa || []).filter(m => m.agente === id); return c.length ? c[c.length - 1].texto : ''; };
+
+// dias sem postar (datas locais)
+let parado = '';
+if (DADOS.ultimoPost) {
+  const [a, m, d] = DADOS.ultimoPost.split('-').map(Number);
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const dias = Math.round((hoje - new Date(a, m - 1, d)) / 864e5);
+  parado = `Último post: ${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')} · ${dias} ${dias === 1 ? 'dia' : 'dias'} sem postar`;
+}
+
+// cabeçalho
+document.getElementById('titulo').textContent = ex?.dados?.roteiro?.titulo || ex?.ideia || 'nenhum vídeo em andamento';
+const pill = document.getElementById('estado');
+const st = ex?.status || 'parado';
+pill.style.setProperty('--c', /aguardando/.test(st) ? 'var(--stop)' : /pronto/.test(st) ? 'var(--ok)' : st === 'rodando' ? 'var(--run)' : 'var(--wait)');
+pill.lastElementChild.textContent = st.charAt(0).toUpperCase() + st.slice(1);
+const preso = NOS.find(n => est(n) === 'aguardando');
+if (preso) {
+  const av = document.getElementById('aviso'); av.hidden = false;
+  av.innerHTML = preso.id === 'voz'
+    ? '<b>A voz travou.</b> A chave da ElevenLabs foi recusada. Mande os 2 MP3 no app do Claude ou responda “pode postar o quiz” (o quiz não precisa de voz).'
+    : `<b>${esc(preso.nome)} precisa de você.</b> Veja a mensagem no app do Claude.`;
+}
+
+// nós
+const cv = document.getElementById('canvas');
+cv.insertAdjacentHTML('beforeend', NOS.map(n => {
+  const s = est(n);
+  const fala = n.id === 'instagram' && parado ? parado : (ultimaFala(n.id) || (s === 'ok' ? '' : n.fala || ''));
+  return `<div class="no" id="n-${n.id}" data-s="${s}">
+    ${s === 'ok' ? '<span class="check"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg></span>' : ''}
+    <div class="topo"><span class="ico" style="--t:${n.t}"><svg viewBox="0 0 24 24">${I[n.ico]}</svg></span>
+      <div><div class="nome">${esc(n.nome)}</div><div class="papel">${esc(n.papel)}</div></div></div>
+    <div class="est" style="--c:${COR[s]}">${ROT[s]}</div>
+    ${fala ? `<div class="fala"><span>${esc(fala)}</span></div>` : ''}
+    <div class="ferr">${n.ferr.map(f => `<span>${esc(f)}</span>`).join('')}</div>
+  </div>`;
+}).join(''));
+
+// serpentina + fios
+const svg = document.getElementById('fios');
+const els = NOS.map(n => document.getElementById('n-' + n.id));
+function arrumar() {
+  const W = cv.clientWidth, cols = W >= 1050 ? 6 : W >= 600 ? 3 : 2;
+  cv.style.gridTemplateColumns = `repeat(${cols},minmax(0,1fr))`;
+  els.forEach((el, i) => { const r = Math.floor(i / cols); let c = i % cols; if (r % 2) c = cols - 1 - c; el.style.gridRow = r + 1; el.style.gridColumn = c + 1; });
+  const b = cv.getBoundingClientRect(); let p = '';
+  for (let i = 0; i < els.length - 1; i++) {
+    const a = els[i].getBoundingClientRect(), z = els[i + 1].getBoundingClientRect();
+    const sa = est(NOS[i]), sz = est(NOS[i + 1]);
+    const cls = sa === 'ok' && (sz === 'ok' || sz === 'manual') ? 'ok' : sa === 'ok' && (sz === 'rodando' || sz === 'aguardando') ? 'flui' : 'fila';
+    let x1, y1, x2, y2, d;
+    if (Math.abs(a.top - z.top) < 8) {
+      const dir = z.left > a.left;
+      x1 = (dir ? a.right : a.left) - b.left; x2 = (dir ? z.left : z.right) - b.left;
+      y1 = y2 = a.top + 34 - b.top;
+      d = `M${x1},${y1} L${x2},${y2}`;
+    } else {
+      x1 = a.left + a.width / 2 - b.left; y1 = a.bottom - b.top; x2 = z.left + z.width / 2 - b.left; y2 = z.top - b.top;
+      const m = (y2 - y1) / 2; d = `M${x1},${y1} C${x1},${y1 + m} ${x2},${y2 - m} ${x2},${y2}`;
+    }
+    const cor = cls === 'ok' ? 'var(--ok)' : cls === 'flui' ? (sz === 'aguardando' ? 'var(--stop)' : 'var(--run)') : 'var(--wait)';
+    p += `<path class="${cls}" d="${d}" style="stroke:${cor}"/><circle cx="${x1}" cy="${y1}" r="4" fill="${cor}"/><circle cx="${x2}" cy="${y2}" r="4" fill="${cor}"/>`;
+  }
+  svg.innerHTML = p;
+}
+const ro = new ResizeObserver(() => requestAnimationFrame(arrumar)); ro.observe(cv);
+document.fonts?.ready.then(arrumar);
+
+// conversa
+const conv = (ex?.conversa || []).slice().reverse();
+document.getElementById('log').innerHTML = conv.length
+  ? conv.map(m => `<li><b>${esc(NOMES[m.agente] || m.agente)}</b><span>${esc(m.texto)}</span></li>`).join('')
+  : '<li><b>Equipe</b><span>Ninguém falou ainda nesta rodada.</span></li>';
+}
+</script>

@@ -12,7 +12,7 @@ Ele mostra ao vivo o que está acontecendo: a cada etapa, atualize o status e re
 ```bash
 python3 estudio/sala/status.py etapa <etapa> rodando        # ou ok / aguardando / manual
 python3 estudio/sala/status.py fala <agente> "o que ele fez"  # aparece no notebook dele
-python3 estudio/sala/montar_sala.py                           # gera estudio/sala/sala.html
+python3 estudio/sala/montar_sala.py                           # gera estudio/sala/sala.html (fluxo de agentes; depois de postar: --ultimo-post AAAA-MM-DD)
 ```
 Depois publique `estudio/sala/sala.html` com a ferramenta Artifact passando `url` = o link acima (mesmo link sempre).
 Etapas: referencias pauta checagem roteiro revisao cenas voz sync render legenda aprovacao publicar.
