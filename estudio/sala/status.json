@@ -1,10 +1,10 @@
 {
  "id": "2026-12-02",
- "status": "aguardando voz",
+ "status": "rodando",
  "ideia": "Vídeo 2 do dia (pesquisando o tema)",
  "dados": {
   "roteiro": {
-   "titulo": "Salário mínimo de 2027: quanto vai ser?"
+   "titulo": "Salário mínimo de 2027: a conta fechou"
   }
  },
  "etapas": {
@@ -27,13 +27,13 @@
    "status": "ok"
   },
   "voz": {
-   "status": "aguardando"
+   "status": "ok"
   },
   "sync": {
-   "status": "esperando"
+   "status": "ok"
   },
   "render": {
-   "status": "esperando"
+   "status": "rodando"
   },
   "legenda": {
    "status": "esperando"
@@ -69,6 +69,10 @@
   {
    "agente": "redator",
    "texto": "Legenda e fontes prontas. Esperando o MP3."
+  },
+  {
+   "agente": "diretor",
+   "texto": "Cenas atualizadas com o INPC de novembro: R$ 1.743 (+R$ 122). Voz do João chegou, sincronizada."
   }
  ],
  "slug": "salario-minimo-2027"
