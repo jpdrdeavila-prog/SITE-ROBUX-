@@ -1,11 +1,12 @@
 {
  "id": "2026-12-02",
- "status": "rodando",
+ "status": "pronto para postar",
  "ideia": "Vídeo 2 do dia (pesquisando o tema)",
  "dados": {
   "roteiro": {
    "titulo": "Salário mínimo de 2027: a conta fechou"
-  }
+  },
+  "entregue": true
  },
  "etapas": {
   "referencias": {
@@ -33,16 +34,16 @@
    "status": "ok"
   },
   "render": {
-   "status": "rodando"
+   "status": "ok"
   },
   "legenda": {
-   "status": "esperando"
+   "status": "ok"
   },
   "aprovacao": {
-   "status": "esperando"
+   "status": "ok"
   },
   "publicar": {
-   "status": "esperando"
+   "status": "manual"
   }
  },
  "conversa": [
@@ -73,6 +74,10 @@
   {
    "agente": "diretor",
    "texto": "Cenas atualizadas com o INPC de novembro: R$ 1.743 (+R$ 122). Voz do João chegou, sincronizada."
+  },
+  {
+   "agente": "redator",
+   "texto": "Vídeo e legenda entregues ao João. Ele edita com música e posta."
   }
  ],
  "slug": "salario-minimo-2027"
