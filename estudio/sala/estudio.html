@@ -1,0 +1,274 @@
+<title>Estúdio Estéreo</title>
+<meta name="claude:search" content="Estúdio de vídeos com IA: uma caixa para descrever o vídeo que você quer, a lista de etapas da produção com porcentagem, a prévia das cenas 3D e os vídeos prontos para postar. Fundo escuro com brilho vermelho e detalhes em âmbar, no estilo de um app de geração de vídeo.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: app de criação, escuro e quente, como o estúdio do vídeo de referência
+   IDEA um "video studio": você escreve a cena, a equipe de agentes produz e a tela mostra cada etapa
+   PICTURE a produção atual: quadros das cenas 3D ao lado da lista de etapas com a % grande
+   COLOUR quase preto com brilho vermelho no alto, âmbar como cor de ação, verde = feito, vermelho = travado
+   TYPE Inter 800 nos títulos + Inter
+   LAYOUT topo: marca e estado; caixa de pedido centralizada; produção em 2 colunas (cenas | etapas); prontos e pedidos embaixo */
+:root{color-scheme:dark;--bg:#0b0a0c;--panel:#17151a;--panel2:#1f1c22;--edge:#2e2a31;--ink:#f3f0ea;--mute:#a39d97;--amb:#ffb21e;--orn:#ff6a1a;--ok:#3ddc84;--stop:#ff4d4f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.glow{background:radial-gradient(120% 70% at 50% -10%,#7a0d12 0%,#3a0709 38%,var(--bg) 72%)}
+.band{padding-block:22px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.marca{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
+.marca .logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--amb),var(--orn));display:grid;place-items:center}
+.marca .logo svg{width:18px;height:18px;stroke:#2a1200;stroke-width:2.4;fill:none;stroke-linecap:round}
+.marca em{font-style:normal;color:var(--amb)}
+.tag{font-size:12px;font-weight:700;color:var(--amb);border:1px solid color-mix(in srgb,var(--amb) 60%,transparent);border-radius:6px;padding:2px 8px;letter-spacing:.04em}
+.estado{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;white-space:nowrap}
+.estado i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.hero{text-align:center;padding-top:clamp(24px,6vw,64px);padding-bottom:clamp(28px,5vw,56px)}
+h1{font-size:clamp(32px,5.4vw,52px);line-height:1.05;letter-spacing:-.025em;margin:0}
+h1 span{color:var(--amb)}
+.hero p{color:var(--mute);margin:10px 0 22px}
+form{max-width:760px;margin:0 auto;text-align:left;border-radius:18px;padding:2px;background:linear-gradient(120deg,var(--amb),var(--orn) 50%,#ffd36b)}
+.caixa{background:#141116;border-radius:16px;padding:14px}
+textarea{width:100%;min-height:96px;resize:vertical;background:transparent;border:0;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;outline:none}
+textarea::placeholder{color:#7d7670}
+.linha{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.chip{border:1px solid var(--edge);background:var(--panel2);color:var(--mute);border-radius:999px;padding:7px 13px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{color:#1a0d00;background:var(--amb);border-color:var(--amb)}
+.chip:focus-visible,.criar:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.criar{margin-left:auto;border:0;border-radius:12px;padding:11px 20px;font:800 15px Inter,system-ui,sans-serif;color:#1a0d00;background:linear-gradient(135deg,var(--amb),var(--orn));cursor:pointer;min-height:44px}
+.criar:disabled{opacity:.5;cursor:default}
+.msg{max-width:760px;margin:12px auto 0;font-size:14px;color:var(--mute);min-height:1.5em}
+.msg.ok{color:var(--ok)}.msg.erro{color:#ff8a8c}
+h2{font-size:22px;letter-spacing:-.015em;margin:0 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.prod{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:stretch}
+.painel{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:16px}
+.rot{font-size:13px;font-weight:700;color:var(--amb);margin:0 0 10px}
+.cenas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cenas figure{margin:0;position:relative;border-radius:10px;overflow:hidden;aspect-ratio:9/16;background:var(--panel2)}
+.cenas img{width:100%;height:100%;object-fit:cover;display:block}
+.cenas figcaption{position:absolute;left:6px;bottom:6px;font-size:12px;font-weight:700;background:#000a;border-radius:5px;padding:1px 6px}
+.titulo{font-weight:800;font-size:18px;line-height:1.25;margin:14px 0 2px}
+.pct{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:14px}
+.pct b{font-size:clamp(44px,6vw,64px);line-height:1;color:var(--amb);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.pct span{color:var(--mute);font-size:14px;text-align:right}
+.trilho{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden;margin-top:10px}
+.trilho i{display:block;height:100%;width:var(--p);background:linear-gradient(90deg,var(--amb),var(--orn));border-radius:99px}
+.etapas{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.etapas li{display:grid;grid-template-columns:36px minmax(0,1fr) 24px;gap:12px;align-items:center;background:var(--panel2);border:1.5px solid var(--edge);border-radius:12px;padding:9px 12px}
+.etapas li[data-s=ok]{border-color:color-mix(in srgb,var(--ok) 60%,var(--edge))}
+.etapas li[data-s=rodando]{border-color:var(--amb);box-shadow:0 0 0 3px color-mix(in srgb,var(--amb) 20%,transparent)}
+.etapas li[data-s=aguardando]{border-color:var(--stop);box-shadow:0 0 0 3px color-mix(in srgb,var(--stop) 20%,transparent)}
+.ic{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;background:#2a2530}
+.ic svg{width:19px;height:19px;stroke:var(--amb);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.etapas strong{display:block;font-size:15px}
+.etapas small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.st{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--edge)}
+.st svg{width:12px;height:12px;stroke:#0b2416;stroke-width:3.2;fill:none}
+li[data-s=ok] .st{background:var(--ok);border-color:var(--ok)}
+li[data-s=aguardando] .st{background:var(--stop);border-color:var(--stop);color:#fff;font:800 13px Inter,sans-serif}
+li[data-s=rodando] .st{border-color:var(--amb);border-top-color:transparent;animation:gira 1s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.trava{margin-top:12px;border-radius:12px;padding:12px 14px;background:color-mix(in srgb,var(--stop) 13%,var(--panel));border:1px solid color-mix(in srgb,var(--stop) 50%,transparent);font-size:14px}
+.trava b{color:#ff8a8c}
+.prontos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:10px}
+.card img{width:72px;height:128px;object-fit:cover;border-radius:8px}
+.card strong{display:block;font-size:15px;line-height:1.3;margin-top:2px}
+.card .falta{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c)}
+.card small{display:block;color:var(--mute);font-size:13px;margin-top:6px}
+.pedidos{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pedidos li{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:11px 14px;font-size:15px}
+.pedidos li span{color:var(--mute);font-size:13px;white-space:nowrap}
+.pedidos li em{font-style:normal;font-weight:700;font-size:13px;color:var(--amb);white-space:nowrap}
+.duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--edge)}
+@media(min-width:861px){.prod .painel:first-child{display:flex;flex-direction:column}.cenas{flex:1}.cenas figure{aspect-ratio:auto;min-height:300px}}
+@media(max-width:860px){.prod,.duas{grid-template-columns:minmax(0,1fr)}.prontos{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.cenas{grid-template-columns:repeat(2,minmax(0,1fr))}.criar{width:100%;margin-left:0}}
+@media(prefers-reduced-motion:reduce){li[data-s=rodando] .st{animation:none}}
+</style>
+
+<div class="glow">
+  <div class="band bar">
+    <div class="marca"><span class="logo"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg></span>Claude <em>+</em> Estéreo <span class="tag">VIDEO STUDIO</span></div>
+    <span class="estado" id="estado"><i></i><span></span></span>
+  </div>
+  <div class="band hero">
+    <h1>O que vamos <span>criar</span> hoje?</h1>
+    <p>Descreva o vídeo. A equipe de agentes cuida do resto.</p>
+    <form id="form">
+      <div class="caixa">
+        <label for="ideia" class="rot" style="display:block">Sua ideia</label>
+        <textarea id="ideia" maxlength="600" placeholder="Ex.: explica por que o preço do café subiu tanto em 2026, com o pacote de café crescendo na mesa"></textarea>
+        <div class="linha" role="group" aria-label="Formato">
+          <button type="button" class="chip" data-f="Explicativo 3D" aria-pressed="true">Explicativo 3D</button>
+          <button type="button" class="chip" data-f="Quiz" aria-pressed="false">Quiz</button>
+          <button type="button" class="chip" data-e="Palco amarelo" aria-pressed="true">Palco amarelo</button>
+          <button type="button" class="chip" data-e="Mundo colorido" aria-pressed="false">Mundo colorido</button>
+          <button type="submit" class="criar" id="criar">Criar vídeo</button>
+        </div>
+      </div>
+    </form>
+    <p class="msg" id="msg" role="status"></p>
+  </div>
+</div>
+
+<div class="band">
+  <h2>Produção agora</h2>
+  <p class="sub" id="prodsub"></p>
+  <div class="prod">
+    <div class="painel">
+      <p class="rot">Prévia das cenas</p>
+      <div class="cenas" id="cenas"></div>
+      <p class="titulo" id="titulo"></p>
+      <div class="pct"><b id="pct">0%</b><span id="pctTxt"></span></div>
+      <div class="trilho"><i id="trilho"></i></div>
+    </div>
+    <div class="painel">
+      <p class="rot">Etapas</p>
+      <ul class="etapas" id="etapas"></ul>
+      <div class="trava" id="trava" hidden></div>
+    </div>
+  </div>
+</div>
+
+<div class="band">
+  <h2>Prontos para sair</h2>
+  <p class="sub">Vídeos já feitos esperando uma última coisa.</p>
+  <div class="prontos" id="prontos"></div>
+</div>
+
+<div class="band duas">
+  <section>
+    <h2>Seus pedidos</h2>
+    <p class="sub">O que você pediu por aqui. Cada um entra na próxima rodada.</p>
+    <ul class="pedidos" id="pedidos"><li>Carregando…</li></ul>
+  </section>
+  <section>
+    <h2>Agenda</h2>
+    <p class="sub">Quando a equipe trabalha (horário de Brasília).</p>
+    <ul class="pedidos">
+      <li>Rodada 1 <em>10h47</em></li>
+      <li>Rodada 2 <em>16h47</em></li>
+      <li>Rodada 3 <em>19h47</em></li>
+      <li>Relatório no app do Claude <em>22h47</em></li>
+    </ul>
+  </section>
+</div>
+
+<footer class="band" id="rodape"></footer>
+
+<script>
+{
+const D = window.ESTUDIO || {exec: null, cenas: [], prontos: [], ultimoPost: null};
+const ex = D.exec;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const I = {
+  busca:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>', check:'<path d="M5 12l4 4 10-10"/>',
+  pena:'<path d="M4 20h4L19 9l-4-4L4 16z"/>', cubo:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
+  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>', filme:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>',
+  texto:'<path d="M5 6h14M5 11h14M5 16h9"/>', envia:'<path d="M4 12l16-8-6 16-2-7z"/>'
+};
+const ETAPAS = [
+  {n:'Pesquisa e concorrentes', d:'Olheiro e pesquisador escolhem o tema', ic:'busca', e:['referencias','pauta']},
+  {n:'Checagem', d:'Cada número conferido na fonte', ic:'check', e:['checagem']},
+  {n:'Roteiro', d:'Roteirista escreve, revisor dá nota', ic:'pena', e:['roteiro','revisao']},
+  {n:'Cenas 3D', d:'Diretor monta as cenas no motor 3D', ic:'cubo', e:['cenas']},
+  {n:'Voz', d:'Narração na ElevenLabs', ic:'mic', e:['voz']},
+  {n:'Sincronia e render', d:'Vídeo 1080×1920 casado com a voz', ic:'filme', e:['sync','render']},
+  {n:'Legenda', d:'Texto, hashtags e fontes', ic:'texto', e:['legenda','aprovacao']},
+  {n:'Postagem', d:'Instagram @estereoludico_ pelo Windsor', ic:'envia', e:['publicar']}
+];
+const s = id => ex?.etapas?.[id]?.status || 'esperando';
+const junta = ids => { const v = ids.map(s); return v.includes('aguardando') ? 'aguardando' : v.includes('rodando') ? 'rodando' : v.every(x => x === 'ok' || x === 'manual') ? 'ok' : 'esperando'; };
+
+// estado no topo
+const st = ex?.status || 'parado';
+const cor = /aguardando/.test(st) ? 'var(--stop)' : /pronto/.test(st) ? 'var(--ok)' : st === 'rodando' ? 'var(--amb)' : 'var(--mute)';
+const est = document.getElementById('estado'); est.style.setProperty('--c', cor);
+est.lastElementChild.textContent = st.charAt(0).toUpperCase() + st.slice(1);
+
+// produção
+document.getElementById('titulo').textContent = ex?.dados?.roteiro?.titulo || 'Nenhum vídeo em produção';
+document.getElementById('cenas').innerHTML = (D.cenas || []).map((src, i) => `<figure><img src="${esc(src)}" alt="Cena ${i + 1}" loading="lazy"><figcaption>Cena ${i + 1}</figcaption></figure>`).join('')
+  || [1,2,3,4].map(i => `<figure><figcaption>Cena ${i}</figcaption></figure>`).join('');
+const todas = Object.keys(ex?.etapas || {});
+const feitas = todas.filter(k => ['ok','manual'].includes(s(k))).length;
+const p = todas.length ? Math.round(feitas / todas.length * 100) : 0;
+document.getElementById('pct').textContent = p + '%';
+document.getElementById('trilho').style.setProperty('--p', p + '%');
+const estados = ETAPAS.map(x => junta(x.e));
+const presa = estados.indexOf('aguardando');
+document.getElementById('pctTxt').textContent = presa >= 0 ? `Parado em: ${ETAPAS[presa].n}` : p === 100 ? 'Pronto' : `${feitas} de ${todas.length} passos`;
+document.getElementById('prodsub').textContent = ex ? `Vídeo começado em ${ex.id.split('-').reverse().join('/')}` : '';
+document.getElementById('etapas').innerHTML = ETAPAS.map((x, i) => `<li data-s="${estados[i]}">
+  <span class="ic"><svg viewBox="0 0 24 24">${I[x.ic]}</svg></span>
+  <span><strong>${x.n}</strong><small>${estados[i] === 'aguardando' ? 'Precisa de você' : x.d}</small></span>
+  <span class="st">${estados[i] === 'ok' ? '<svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>' : estados[i] === 'aguardando' ? '!' : ''}</span></li>`).join('');
+if (presa >= 0) {
+  const t = document.getElementById('trava'); t.hidden = false;
+  t.innerHTML = ETAPAS[presa].e.includes('voz')
+    ? '<b>A voz travou.</b> A chave da ElevenLabs foi recusada. Mande os MP3 no app do Claude, ou peça um quiz (não precisa de voz).'
+    : `<b>${ETAPAS[presa].n} precisa de você.</b> Veja a mensagem no app do Claude.`;
+}
+
+// prontos
+document.getElementById('prontos').innerHTML = (D.prontos || []).map(v => `<div class="card">
+  ${v.capa ? `<img src="${esc(v.capa)}" alt="">` : '<span></span>'}
+  <div><strong>${esc(v.titulo)}</strong>
+  <span class="falta" style="--c:${v.cor === 'ok' ? 'var(--ok)' : 'var(--stop)'}">${esc(v.falta)}</span>
+  <small>${esc(v.nota || '')}</small></div></div>`).join('') || '<p class="sub">Nada esperando agora.</p>';
+
+// rodapé: dias sem postar (datas locais)
+if (D.ultimoPost) {
+  const [a, m, d] = D.ultimoPost.split('-').map(Number);
+  const hoje = new Date(); hoje.setHours(0,0,0,0);
+  const dias = Math.round((hoje - new Date(a, m - 1, d)) / 864e5);
+  document.getElementById('rodape').textContent = `Último post no Instagram: ${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')} (${dias} ${dias === 1 ? 'dia' : 'dias'} atrás). Esta página é atualizada pelo Claude a cada etapa.`;
+}
+
+// formulário de pedido
+const chips = [...document.querySelectorAll('.chip')];
+chips.forEach(c => c.addEventListener('click', () => {
+  const grupo = c.dataset.f ? 'f' : 'e';
+  chips.filter(o => (grupo === 'f' ? o.dataset.f : o.dataset.e)).forEach(o => o.setAttribute('aria-pressed', o === c));
+}));
+const sel = k => chips.find(c => c.dataset[k] && c.getAttribute('aria-pressed') === 'true')?.dataset[k];
+const proxima = () => {
+  const n = new Date(), mins = n.getHours() * 60 + n.getMinutes();
+  const h = [10*60+47, 16*60+47, 19*60+47].find(x => x > mins);
+  return h ? `hoje às ${Math.floor(h/60)}h47` : 'amanhã às 10h47';
+};
+const msg = document.getElementById('msg');
+const lista = document.getElementById('pedidos');
+let col = null;
+const quando = ms => { const d = new Date(ms); return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}h${String(d.getMinutes()).padStart(2,'0')}`; };
+function mostrar(docs) {
+  lista.innerHTML = docs.length ? docs.map(x => { const v = x.data(); return `<li><span style="color:var(--ink);font-size:15px;white-space:normal">${esc(v.texto)}</span><span>${esc(v.formato)} · ${esc(v.estilo)} · ${quando(v.quando)}</span><em>${esc(v.status || 'na fila')}</em></li>`; }).join('')
+    : '<li>Nenhum pedido ainda. Escreva sua ideia lá em cima.</li>';
+}
+(async () => {
+  const db = await window.claude?.use?.('db');
+  if (!db) { lista.innerHTML = '<li>Os pedidos aparecem aqui quando você abre a página logado no Claude.</li>'; return; }
+  col = db.collection('pedidos');
+  const timer = setTimeout(() => { lista.innerHTML = '<li>Não consegui carregar os pedidos ainda.</li>'; }, 10000);
+  col.orderBy('quando', 'desc').limit(10).onSnapshot(sn => { if (!sn.metadata?.fromCache) clearTimeout(timer); mostrar(sn.docs); },
+    () => { clearTimeout(timer); lista.innerHTML = '<li>Não consegui carregar os pedidos.</li>'; });
+})();
+document.getElementById('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const texto = document.getElementById('ideia').value.trim();
+  if (texto.length < 8) { msg.className = 'msg erro'; msg.textContent = 'Escreva a ideia com um pouco mais de detalhe.'; return; }
+  if (!col) { msg.className = 'msg erro'; msg.textContent = 'Não deu para salvar aqui. Mande a ideia no app do Claude.'; return; }
+  const b = document.getElementById('criar'); b.disabled = true;
+  try {
+    await col.add({texto, formato: sel('f'), estilo: sel('e'), quando: Date.now(), status: 'na fila'});
+    document.getElementById('ideia').value = '';
+    msg.className = 'msg ok'; msg.textContent = `Pedido salvo. A equipe começa ${proxima()}.`;
+  } catch (err) {
+    msg.className = 'msg erro'; msg.textContent = err?.code === 'permission_denied' ? 'Só o dono da página pode pedir vídeos.' : 'Não deu para salvar. Tente de novo ou mande no app do Claude.';
+  } finally { b.disabled = false; }
+});
+}
+</script>

@@ -12,7 +12,12 @@ Ele mostra ao vivo o que está acontecendo: a cada etapa, atualize o status e re
 ```bash
 python3 estudio/sala/status.py etapa <etapa> rodando        # ou ok / aguardando / manual
 python3 estudio/sala/status.py fala <agente> "o que ele fez"  # aparece no notebook dele
-python3 estudio/sala/montar_sala.py                           # gera estudio/sala/sala.html (fluxo de agentes; depois de postar: --ultimo-post AAAA-MM-DD)
+python3 estudio/sala/montar_sala.py                           # gera estudio/sala/sala.html (Video Studio; depois de postar: --ultimo-post AAAA-MM-DD)
+# publicar com files: as imagens cenas/*.jpg que o script lista ("cenas/x.jpg": "estudio/sala/cenas/x.jpg")
+# PEDIDOS DO SITE: no começo de cada rodada, leia com ArtifactData (list, coleção "pedidos") o Artifact acima.
+# Pedido com status "na fila" tem prioridade sobre o tema da pesquisa: faça esse vídeo (formato e estilo pedidos)
+# e atualize o status do pedido ("fazendo", "travado: falta voz", "postado"). Ao começar, ponha o slug no status.json
+# e gere 4 quadros em estudio/sala/cenas/<slug>-1..4.jpg; atualize prontos.json quando um vídeo ficar esperando.
 ```
 Depois publique `estudio/sala/sala.html` com a ferramenta Artifact passando `url` = o link acima (mesmo link sempre).
 Etapas: referencias pauta checagem roteiro revisao cenas voz sync render legenda aprovacao publicar.

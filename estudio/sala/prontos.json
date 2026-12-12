@@ -1,0 +1,5 @@
+[
+ {"slug": "quiz-bolso", "titulo": "Quiz do bolso: 4 perguntas", "falta": "Falta seu ok", "cor": "ok", "nota": "Não precisa de voz. Responda \"pode postar o quiz\"."},
+ {"slug": "pib-caiu", "titulo": "O PIB caiu: o que muda no seu bolso?", "falta": "Falta a voz", "cor": "stop", "nota": "Roteiro precisa de ajuste de data antes de sair."},
+ {"slug": "salario-minimo-2027", "titulo": "Salário mínimo de 2027: quanto vai ser?", "falta": "Falta a voz", "cor": "stop", "nota": "Cenas e legenda prontas."}
+]
