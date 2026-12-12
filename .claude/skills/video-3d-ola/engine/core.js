@@ -8,6 +8,9 @@ import { UnrealBloomPass } from './lib/postprocessing/UnrealBloomPass.js';
 import { BokehPass } from './lib/postprocessing/BokehPass.js';
 import { OutputPass } from './lib/postprocessing/OutputPass.js';
 import { LIB, PAL, C } from './objects.js';
+import { item as ITEM } from './biblioteca.js';
+import { LOOKS } from './looks.js';
+LIB.item = ITEM;
 
 const Q = new URLSearchParams(location.search);
 const W = 720, H = 1280, SC = +(Q.get('scale') || 1);
@@ -28,6 +31,21 @@ const ESTILOS = {
 };
 const EST = ESTILOS[String(V.estilo || '').toUpperCase()];
 if (EST) { for (const k of ['acc', 'dust', 'bg', 'trans']) if (V[k] == null && EST[k] != null) V[k] = EST[k]; V.fx = Object.assign({}, EST.fx, V.fx || {}); }
+// DESIGNER: look (references/designer.md) — preenche só o que o vídeo e as cenas não definiram
+const LK = V.look && LOOKS[V.look];
+if (V.look && !LK) console.error('look desconhecido:', V.look);
+if (LK) {
+  for (const k of ['acc', 'dust', 'bg']) if (V[k] == null && LK[k] != null) V[k] = LK[k];
+  V.fx = Object.assign({}, LK.fx, V.fx || {}); V.cam = Object.assign({}, LK.cam, V.cam || {});
+  const tl = (LK.trans || ['pan']).map(t => (t === 'move' && !V.set ? 'pan' : t));
+  if (V.set && LK.trans?.includes('move')) V.trans ??= 'move';
+  V.scenes.forEach((s, i) => {
+    if (LK.bgs && !s.bg && !V.set) s.bg = LK.bgs[i % LK.bgs.length];
+    if (LK.accs && !s.acc) s.acc = LK.accs[i % LK.accs.length];
+    if (!s.trans && !V.trans && i > 0) s.trans = tl[(i - 1) % tl.length];
+  });
+  if (LK.bgs && !V.bg) V.bg = LK.bgs[0];
+}
 V.fps ??= 30;
 V.cps ??= 15;
 const FX = Object.assign({ bloom: 0.55, dof: true, aperture: 0.0016, maxblur: 0.006, shadows: 'pcf' }, V.fx || {});
@@ -129,7 +147,7 @@ function placeCam(c, T) {
 // ---------- construção das cenas ----------
 function dispose(o) { o?.traverse(n => { n.geometry?.dispose(); [].concat(n.material || []).forEach(m => { m.map?.dispose(); m.dispose(); }); }); }
 function makeObj(e) {
-  try { return e.make ? e.make(LIB) : LIB[e.k](e.o || {}); } catch (err) { console.error('objeto', e.k, err); return new THREE.Group(); }
+  try { return e.make ? e.make(LIB) : e.item ? ITEM({ id: e.item, ...(e.o || {}) }) : LIB[e.k](e.o || {}); } catch (err) { console.error('objeto', e.k, err); return new THREE.Group(); }
 }
 function fxObjs(sc) { // atalhos de partículas: fx: ['rain','coins','bills','confetti','sparkle']
   const map = { rain: 'rain', coins: 'coinRain', bills: 'billRain', confetti: 'confetti', sparkle: 'sparkles' };
@@ -157,7 +175,10 @@ if (V.set) { Object.assign(PAL, palFrom(V.bg || DEFBG), { acc: V.acc || '#7dffb0
     SET.push({ e, o, holder }); }); }
 function tickSet(t) { SET.forEach(it => { const e = it.e; let x = e.x || 0, y = e.y || 0, z = e.z || 0, yaw = e.yaw || 0, s = e.s ?? 1;
   if (e.upd) { const u = e.upd(t, t) || {}; x += u.x || 0; y += u.y || 0; z += u.z || 0; yaw += u.yaw || 0; s *= u.s ?? 1; }
-  it.holder.position.set(x, y, z); it.holder.rotation.y = yaw * Math.PI / 180; it.holder.scale.setScalar(s);
+  let rx = 0, rz = 0, sy = 1;
+  if (e.anim) for (const an of [].concat(e.anim)) { const c = typeof an === 'string' ? { tipo: an } : an, fn = ANIMS[c.tipo]; if (!fn) continue;
+    const u = fn(t * (c.vel ?? 1), c.amp ?? 1, c); x += u.x || 0; y += u.y || 0; z += u.z || 0; yaw += u.yaw || 0; rx += u.rx || 0; rz += u.rz || 0; s *= u.s ?? 1; sy *= u.sy ?? 1; }
+  it.holder.position.set(x, y, z); it.holder.rotation.set(rx * Math.PI / 180, yaw * Math.PI / 180, rz * Math.PI / 180); it.holder.scale.set(s, s * sy, s);
   it.o.traverse(n => n.userData.tick?.(t, t)); }); }
 function ensure(i) {
   if (cur && cur.i === i) return;
@@ -167,35 +188,83 @@ function ensure(i) {
   // objetos com o mesmo id atravessam a cena (movem/transformam em vez de sumir)
   if (prev) cur.items.forEach(it => {
     if (!it.e.id) return; const p = prev.items.find(q => q.e.id === it.e.id); if (!p) return;
-    it.from = p; p.taken = true; it.morph = it.e.morph ?? (p.e.k !== it.e.k || !!p.e.make || !!it.e.make);
+    it.from = p; p.taken = true; it.morph = it.e.morph ?? ((p.e.k || p.e.item) !== (it.e.k || it.e.item) || !!p.e.make || !!it.e.make);
     cur.pers.add(it.holder);
     if (it.morph) { p.ghost = p.holder; cur.pers.add(p.holder); it.burst = new THREE.Group(); it.burst.add(LIB.sparkles({ n: 40, burst: true })); cur.pers.add(it.burst); }
   });
 }
 
+// ANIMADOR (references/animador.md): entradas extras (type), movimentos contínuos (anim) e saídas (out)
+const eBounce = x => { x = clamp(x); const n = 7.5625, d = 2.75; if (x < 1 / d) return n * x * x; if (x < 2 / d) return n * (x -= 1.5 / d) * x + 0.75; if (x < 2.5 / d) return n * (x -= 2.25 / d) * x + 0.9375; return n * (x -= 2.625 / d) * x + 0.984375; };
+const eElastic = x => { x = clamp(x); return x === 0 || x === 1 ? x : Math.pow(2, -10 * x) * Math.sin((x * 10 - 0.75) * (2 * Math.PI / 3)) + 1; };
+const ENTRY_IN = { quica: 0.9, mola: 0.8, espiral: 0.8, pendulo: 0.9, gelatina: 0.7, foguete: 0.6, moeda: 0.7, lancado: 0.7 };
+const ENTRADAS = {
+  gira: p => ({ yaw: (1 - eOut(p)) * -360, s: eBack(p) }),                                   // gira e cresce
+  vira: p => ({ rx: (1 - eOut(p)) * -180, s: eOut(p) }),                                     // vira de costas pra frente
+  quica: p => ({ y: (1 - eBounce(p)) * 2.6 }),                                               // cai e quica no chão
+  mola: p => ({ s: eElastic(p) }),                                                           // estoura com mola
+  zoomin: p => ({ s: 1 + (1 - eOut(p)) * 2.5, z: (1 - eOut(p)) * 2 }),                       // vem de perto da câmera
+  espiral: p => { const k = 1 - eOut(p); return { x: Math.cos(k * 9) * k * 1.6, z: Math.sin(k * 9) * k * 1.6, yaw: k * 540, s: eOut(p) }; },
+  pendulo: p => ({ rz: Math.sin(p * 14) * 40 * (1 - p), y: (1 - eOut(p * 3)) * 1.5 }),      // desce balançando
+  gelatina: p => ({ sy: 1 + Math.sin(p * 18) * 0.35 * (1 - p), s: eOut(p * 2.5) }),         // amassa e estica
+  foguete: p => ({ y: -(1 - eOut(p)) * 2.4, s: 0.6 + 0.4 * eOut(p) }),                       // sobe de baixo do chão
+  moeda: p => ({ yaw: (1 - eOut(p)) * 720, y: Math.sin(p * Math.PI) * 0.8, s: eOut(p * 2) }), // gira no ar como moeda
+  lancado: (p, e) => ({ x: (1 - eOut(p)) * 3 * (e.from === 'left' ? -1 : 1), y: Math.sin(p * Math.PI) * 0.9, rz: (1 - p) * 360 * (e.from === 'left' ? -1 : 1) }),
+  tomba: p => ({ rx: (1 - eBounce(p)) * -90 }),                                              // cai de pé pra frente
+};
+const ANIMS = {
+  flutua: (t, a) => ({ y: Math.sin(t * 2.2) * 0.08 * a }),
+  gira: (t, a) => ({ yaw: t * 60 * a }),
+  pulsa: (t, a) => ({ s: 1 + Math.sin(t * 5) * 0.06 * a }),
+  balanca: (t, a) => ({ rz: Math.sin(t * 3) * 8 * a }),
+  quica: (t, a) => ({ y: Math.abs(Math.sin(t * 4)) * 0.22 * a, sy: 1 - Math.max(0, 0.25 - Math.abs(Math.sin(t * 4))) * 0.5 * a }),
+  treme: (t, a) => ({ x: Math.sin(t * 61) * 0.025 * a, rz: Math.sin(t * 47) * 2 * a }),
+  orbita: (t, a, c) => ({ x: Math.cos(t * 1.4) * 0.6 * a * (c.r ?? 1), z: Math.sin(t * 1.4) * 0.6 * a * (c.r ?? 1) }),
+  respira: (t, a) => ({ sy: 1 + Math.sin(t * 2.4) * 0.04 * a }),
+  pendulo: (t, a) => ({ rz: Math.sin(t * 2.6) * 18 * a }),
+  sobe: (t, a) => ({ y: t * 0.25 * a }),
+  desce: (t, a) => ({ y: -Math.min(t * 0.25 * a, 0.8) }),
+  pisca: (t, a, c) => ({ s: Math.floor(t * (c.hz ?? 2) * 2) % 2 ? 0.0001 : 1 }),
+  danca: (t, a) => ({ yaw: Math.sin(t * 4) * 20 * a, y: Math.abs(Math.sin(t * 4)) * 0.08 * a, rz: Math.sin(t * 4 + 1) * 6 * a }),
+  vaivem: (t, a) => ({ x: Math.sin(t * 1.6) * 0.5 * a }),
+  roda: (t, a) => ({ rz: -t * 120 * a }),
+  cambalhota: (t, a) => ({ rx: t * 120 * a }),
+  late: (t, a) => ({ s: 1 + Math.max(0, Math.sin(t * 7.5)) ** 8 * 0.15 * a }),          // batida de coração
+};
+const SAIDAS = {
+  cai: p => ({ y: -eOut(p) * 2.5, rz: p * 40 }),
+  voa: p => ({ y: eOut(p) * 3, s: 1 - p * 0.3 }),
+  gira: p => ({ yaw: p * 360, s: 1 - p }),
+  sai: p => ({ x: eOut(p) * 3.5 }),
+};
 // transformação de um item no tempo local lt da sua cena
 function xform(sc, it, lt, T, { outro = true, entry = true } = {}) {
   const e = it.e, a = lt - it.t0, dur = sc.T1 - sc.T0;
   const vis = a >= 0 && lt < it.t1 + 0.3;
-  let x = e.x || 0, y = e.y || 0, z = e.z || 0, s = e.s ?? 1, yaw = e.yaw || 0, sy = 1;
+  let x = e.x || 0, y = e.y || 0, z = e.z || 0, s = e.s ?? 1, yaw = e.yaw || 0, sy = 1, rx = e.rx || 0, rz = e.rz || 0;
   if (entry) {
-    const ty = e.type || 'pop', p = a / (e.in || 0.45);
-    if (ty === 'pop') s *= eBack(p);
+    const ty = e.type || 'pop', p = a / (e.in || ENTRY_IN[ty] || 0.45);
+    if (ENTRADAS[ty]) { const u = ENTRADAS[ty](clamp(p), e); x += u.x || 0; y += u.y || 0; z += u.z || 0; yaw += u.yaw || 0; rx += u.rx || 0; rz += u.rz || 0; s *= u.s ?? 1; sy *= u.sy ?? 1; }
+    else if (ty === 'pop') s *= eBack(p);
     else if (ty === 'drop') y += (1 - eOut(p)) * 2.6;
     else if (ty === 'slide') x += (1 - eOut(p)) * 2.4 * (e.from === 'left' ? -1 : 1);
     else if (ty === 'rise') sy = Math.max(0.001, eOut(p));
     else if (ty === 'grow') s *= eOut(p);
   }
   if (e.upd) { const u = e.upd(Math.max(0, a), T) || {}; x += u.x || 0; y += u.y || 0; z += u.z || 0; yaw += u.yaw || 0; s *= u.s ?? 1; }
-  if (it.t1 < 1e8) s *= clamp((it.t1 + 0.3 - lt) / 0.3);
+  if (e.anim) for (const an of [].concat(e.anim)) { const c = typeof an === 'string' ? { tipo: an } : an, fn = ANIMS[c.tipo];
+    if (!fn) continue; const u = fn(Math.max(0, a - (e.in || 0.45)) * (c.vel ?? 1), c.amp ?? 1, c);
+    x += u.x || 0; y += u.y || 0; z += u.z || 0; yaw += u.yaw || 0; rx += u.rx || 0; rz += u.rz || 0; s *= u.s ?? 1; sy *= u.sy ?? 1; }
+  if (it.t1 < 1e8) { const k = clamp((it.t1 + 0.3 - lt) / 0.3), sa = SAIDAS[e.out];
+    if (sa) { const u = sa(1 - k); x += u.x || 0; y += u.y || 0; yaw += u.yaw || 0; rz += u.rz || 0; s *= u.s ?? 1; } else s *= k; }
   const nx = SC_[sc._i + 1];
   if (outro && !sc.keep && nx && (nx.trans === 'pop' || nx.trans === 'flash') && !it.taken) s *= clamp((dur - lt) / 0.22);
-  return { vis, a, x, y, z, s: Math.max(0.0001, s), sy, yaw };
+  return { vis, a, x, y, z, s: Math.max(0.0001, s), sy, yaw, rx, rz };
 }
 SC_.forEach((s, i) => (s._i = i));
 function apply(it, f, T) {
   const h = it.holder; h.visible = f.vis; if (!f.vis) return;
-  h.position.set(f.x, f.y, f.z); h.rotation.y = f.yaw * Math.PI / 180; h.scale.set(f.s, f.s * f.sy, f.s);
+  h.position.set(f.x, f.y, f.z); h.rotation.set((f.rx || 0) * Math.PI / 180, f.yaw * Math.PI / 180, (f.rz || 0) * Math.PI / 180); h.scale.set(f.s, f.s * f.sy, f.s);
   it.o.traverse(n => n.userData.tick?.(Math.max(0, f.a), T));
 }
 
@@ -204,7 +273,7 @@ const $ = id => document.getElementById(id);
 $('handle').textContent = `${V.handle} · ${V.tema}`;
 const fmt = (n, d = 0) => n.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
 const star = (s, col) => String(s).replace(/\*(.+?)\*/g, `<span style="color:${col}">$1</span>`);
-const posOf = h => h.pos || (h.big || h.share || h.handlePill ? 'mid' : 'top');
+const posOf = h => h.pos || (h.big || h.share || h.handlePill || h.timer ? 'mid' : 'top');
 function hdrHTML(sc, lt, pos = 'top') {
   const acc = sc.acc || V.acc || '#7dffb0';
   return (sc.hdr || []).map(h => {
@@ -230,6 +299,22 @@ function hdrHTML(sc, lt, pos = 'top') {
     else if (h.seal) { const SEAL = { 'CONFIRMADO': ['#2f9e5a', '✓'], 'VERDADEIRO': ['#2f9e5a', '✓'], 'FALSO': ['#d93c3c', '✕'], 'BOATO': ['#d93c3c', '✕'], 'EXAGERADO': ['#e07b1f', '!'], 'NÃO CONFIRMADO': ['#c9a227', '?'], 'EM PARTE': ['#c9a227', '≈'], 'ADIADO': ['#3d7be0', '⏸'] };
       const [c, ic] = SEAL[h.seal] || [h.sealc || acc, '•'];
       inner = `<div class="seal" style="background:${c}"><span>${ic}</span>${h.seal}${h.sub ? `<small>${h.sub}</small>` : ''}</div>`; }
+    else if (h.quiz) { // PERGUNTA COM OPÇÕES: { quiz:'Quanto custa?', opcoes:['A','B','C'], certa:1, revela:2 (fala) }
+      const rv = h.revela != null ? loc(sc, { at: h.revela }, 'at', 't0', 1e9) : h.revelaT ?? 1e9, on = lt >= rv;
+      inner = `<div class="quiz" style="border-color:${acc}"><b>${star(h.quiz, acc)}</b>${(h.opcoes || []).map((o, j) => { const ok = j === h.certa;
+        return `<div class="op ${on ? (ok ? 'ok' : 'no') : ''}" style="${on && ok ? `background:${acc};color:#111` : ''}"><i>${'ABCD'[j]}</i>${star(o, acc)}${on && ok ? '<em>✓</em>' : ''}</div>`; }).join('')}</div>`; }
+    else if (h.timer) { // CONTAGEM: { timer: 3 } — pausa e responde
+      const n = h.timer, el = lt - a, left = Math.max(0, n - el), k = left / n, num = Math.ceil(left - 1e-6);
+      inner = `<div class="timer"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="9"/><circle cx="50" cy="50" r="44" fill="none" stroke="${acc}" stroke-width="9" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="${276.5 * (1 - k)}" transform="rotate(-90 50 50)"/></svg><b>${num > 0 ? num : (h.fim || '!')}</b>${h.sub ? `<small>${h.sub}</small>` : ''}</div>`; }
+    else if (h.enquete) { // ENQUETE: { enquete: [['SIM', 62], ['NÃO', 38]], q:'Você guarda?' }
+      const p = eOut((lt - a - 0.3) / 1.2), mx = Math.max(...h.enquete.map(r => r[1]));
+      inner = `<div class="poll">${h.q ? `<b>${star(h.q, acc)}</b>` : ''}${h.enquete.map(([t_, v, c]) => `<div class="pr"><span class="pf" style="width:${v * p}%;background:${c || (v === mx ? acc : 'rgba(255,255,255,.22)')}"></span><span class="pt">${t_}</span><span class="pv">${Math.round(v * p)}%</span></div>`).join('')}</div>`; }
+    else if (h.vs) { // VERSUS: { vs: ['GASOLINA', 'ETANOL'], subs:['R$ 6,19','R$ 4,29'], ganha: 1, revela: 2 }
+      const on = h.revela != null ? lt >= loc(sc, { at: h.revela }, 'at', 't0', 1e9) : false, w = h.ganha;
+      inner = `<div class="vs">${h.vs.map((t_, j) => `<div class="vc ${on ? (j === w ? 'win' : 'lose') : ''}" style="${on && j === w ? `background:${acc};color:#111` : ''}">${star(t_, acc)}${h.subs ? `<small>${h.subs[j]}</small>` : ''}</div>${j === 0 ? '<i>VS</i>' : ''}`).join('')}</div>`; }
+    else if (h.mito != null) { // VERDADE OU MITO: { mito: 'Pix vai ser taxado', resp: 'MITO', revela: 1 }
+      const on = h.revela != null ? lt >= loc(sc, { at: h.revela }, 'at', 't0', 1e9) : true, v = /verdade/i.test(h.resp || '');
+      inner = `<div class="mito"><div class="mq">${star(h.mito, acc)}</div><div class="mb"><span class="${on && v ? 'on v' : ''}">VERDADE</span><span class="${on && !v ? 'on m' : ''}">MITO</span></div></div>`; }
     else if (h.bubble) inner = `<div class="bubble ${h.hl ? 'hl' : ''}" style="${h.hl ? `background:${acc};color:#111` : ''}">${star(h.bubble, acc)}</div>`;
     else if (h.sticker) inner = `<div class="sticker">${star(h.sticker, '#b8860b')}${h.sub ? `<small>${h.sub}</small>` : ''}</div>`;
     else if (h.title) {

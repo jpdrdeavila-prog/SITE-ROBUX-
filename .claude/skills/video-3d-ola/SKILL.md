@@ -74,6 +74,9 @@ Depois da ideia, fazer a rodada de perguntas de `references/perguntas.md`.
   ringue, "e na sua vida?", o mundo reagiu, e se...?, dominó, metáfora lúdica) e dizer ao João qual foi escolhido.
 - Visual: o ESTILO escolhido pelo João (A, B ou C, seção 2). Em todos: 1 metáfora central forte, objeto-herói grande,
   destaque de cor só no que importa.
+- VARIEDADE (obrigatória): look novo (`references/designer.md`), 3+ entradas e 2+ `anim` diferentes (`references/animador.md`),
+  2+ itens da biblioteca que não saíram nos últimos 5 vídeos (`references/biblioteca.md`) e, a cada 2 vídeos,
+  um formato interativo (quiz, pausa e responde, enquete, versus, verdade ou mito).
 - Título de capítulo em frase completa (lê sem som), fontes na tela, os dois lados, selos de checagem quando couber.
 - Fechar com utilidade prática ("no seu bolso", "o que fazer") e CTA duplo: "Manda pra quem..." + "Comenta ESTÉREO".
 - Duração alvo 90 a 110 s, 6 a 10 capítulos.
@@ -126,3 +129,7 @@ Rodar: `node -v && ffmpeg -version | head -1 && node -e "require('playwright')" 
 - `references/formatos.md`: 8 formatos de roteiro dos vídeos mais vistos + biblioteca de ganchos e CTAs + selos.
 - `videos/exemplo-formatos.js`: módulos de cada formato (checagem, boato, ringue, dominó, globo, sinal, porta, apagão).
 - `scripts/sfx.js`: efeitos sonoros sintetizados (usado pelo render.js).
+- `references/designer.md` + `engine/looks.js`: 33 looks (`look: 'cinema'`); nunca repetir o dos últimos 5 vídeos (`node scripts/designer.js sugere`).
+- `references/animador.md`: entradas, movimentos (`anim`), saídas e formatos interativos (quiz, timer, enquete, versus, mito).
+- `references/biblioteca.md` + `engine/biblioteca.js`: 2.395 itens 3D (`{ item: 'pacote-feijao' }`); busca com `node scripts/biblioteca.js busca ...`.
+- `videos/exemplo-animador.js`: modelo com look, animações, itens e formatos interativos.
