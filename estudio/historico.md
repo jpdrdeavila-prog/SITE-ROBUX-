@@ -11,4 +11,5 @@ AAAA-MM-DD HH:MM | tema | estilo | arquivo | media_id
 2026-11-25 | 13º salário: a 2ª parcela pode vir maior | B | (aguardando voz)
 2026-11-25 | 13º do INSS | C | (aguardando voz)
 2026-12-02 10:48 | O PIB caiu: o que muda no seu bolso? | A | pib-caiu.mp4 (aguardando voz) | -
-2026-12-02 16:48 | Salário mínimo de 2027: a conta fechou (R$ 1.743, atualizado 12/12) | B | salario-minimo-2027.mp4 (voz do João; João posta com música em 12/12) | -
+2026-12-02 16:48 | Salário mínimo de 2027: a conta fechou (R$ 1.743, atualizado 12/12) | B | salario-minimo-2027.mp4 (voz do João; postado pelo Windsor em 12/12 11h33) | sem media_id
+2026-12-12 16:42 | Fim da escala 6x1: o que muda na terça | look pop-arte · versus | fim-6x1.mp4 (voz grátis Piper; João edita e devolve; postar 13/12 18h) | -
