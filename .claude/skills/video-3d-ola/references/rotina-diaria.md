@@ -42,6 +42,10 @@ Republique no começo, depois de pauta, checagem, roteiro, cenas, render e no fi
    CTA duplo no fim ("Manda pra quem ..." e "Comenta *ESTÉREO*.").
    **Revisor (revisao):** releia como editor, dê nota de 0 a 10; abaixo de 8, reescreva. `status.py titulo "<título>"`.
 5. **Diretor 3D (cenas).** Escreva `videos/<slug>.js` no padrão de `motor.md` e do estilo do dia (use os vídeos prontos em `videos/` como modelo de nível).
+   VARIEDADE (obrigatório): rode `node scripts/designer.js sugere` e use um `look:` novo (`designer.md`);
+   3+ entradas e 2+ `anim` diferentes (`animador.md`); 2+ itens da biblioteca que não saíram nos últimos 5 vídeos
+   (`node scripts/biblioteca.js busca <tema>`, `biblioteca.md`); a cada 2 vídeos, 1 formato interativo
+   (quiz, timer, enquete, vs, mito). Diga no status qual look e qual formato foram usados.
    Rode `node scripts/shot.js videos/<slug>.js --rapido`, OLHE a folha de contato e corrija enquadramento, texto cortado, objeto vazio.
 6. **Voz (voz).** Narração = as falas com números e siglas por extenso (regras em `roteiro.md`).
    Gere na ElevenLabs (a chave é injetada pelo ambiente; mande `xi-api-key: proxy-injected`):
